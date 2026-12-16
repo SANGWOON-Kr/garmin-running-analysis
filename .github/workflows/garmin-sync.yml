@@ -7,6 +7,9 @@ on:
       timezone: "Asia/Seoul"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -27,6 +30,24 @@ jobs:
         env:
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
         run: python sync_garmin.py
+
+      - name: Archive Garmin data
+        run: |
+          mkdir -p data/history
+          cp data/garmin_latest.json "data/history/$(TZ=Asia/Seoul date +'%Y-%m-%d').json"
+
+      - name: Commit and push daily data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history/
+          if git diff --cached --quiet; then
+            echo "No new data to commit"
+          else
+            git commit -m "Archive Garmin data $(TZ=Asia/Seoul date +'%Y-%m-%d')"
+            git push
+          fi
+
       - name: Upload Garmin data
         uses: actions/upload-artifact@v4
         with:
