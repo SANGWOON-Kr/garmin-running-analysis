@@ -1,4 +1,3 @@
-
 name: Garmin Daily Data Sync
 
 on:
@@ -24,7 +23,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          pip install -r requirements.txt
+          pip install openai
 
       - name: Collect Garmin data
         env:
@@ -40,32 +41,43 @@ jobs:
         run: |
           python garmin_analysis_engine.py data/garmin_latest.json --out data/analysis/latest
 
-      - name: Archive analysis results
+      - name: Generate AI coaching report
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.2-sol
+        run: |
+          python garmin_ai_coach.py data/analysis/latest/garmin_analysis.json --out data/coach/latest
+
+      - name: Archive analysis and coaching results
         run: |
           TODAY=$(TZ=Asia/Seoul date +'%Y-%m-%d')
           mkdir -p "data/analysis/history/$TODAY"
           cp data/analysis/latest/garmin_analysis.json "data/analysis/history/$TODAY/"
           cp data/analysis/latest/activities.csv "data/analysis/history/$TODAY/"
           cp data/analysis/latest/daily_totals.csv "data/analysis/history/$TODAY/"
+          mkdir -p "data/coach/history/$TODAY"
+          cp data/coach/latest/coach_report.md "data/coach/history/$TODAY/"
+          cp data/coach/latest/coach_report.json "data/coach/history/$TODAY/"
 
-      - name: Commit and push daily data and analysis
+      - name: Commit and push daily data, analysis, and coaching
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history/ data/analysis/
+          git add data/history/ data/analysis/ data/coach/
           if git diff --cached --quiet; then
-            echo "No new data or analysis to commit"
+            echo "No new data, analysis, or coaching to commit"
           else
-            git commit -m "Garmin daily data and analysis $(TZ=Asia/Seoul date +'%Y-%m-%d')"
+            git commit -m "Garmin daily analysis and AI coaching $(TZ=Asia/Seoul date +'%Y-%m-%d')"
             git push
           fi
 
-      - name: Upload Garmin data and analysis
+      - name: Upload Garmin data, analysis, and AI coaching
         uses: actions/upload-artifact@v4
         with:
           name: garmin-running-data
           path: |
             data/garmin_latest.json
             data/analysis/latest/
+            data/coach/latest/
           retention-days: 90
           if-no-files-found: error
