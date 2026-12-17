@@ -1,0 +1,84 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Garmin 러닝 대시보드</title><style>
+body{font-family:Arial,'Malgun Gothic',sans-serif;background:#f4f7fb;color:#172033;margin:0;padding:24px}
+h1{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 8px #0001}.num{font-size:28px;font-weight:bold;margin-top:8px}
+table{width:100%;border-collapse:collapse;background:white}th,td{padding:9px;border-bottom:1px solid #e5eaf0;text-align:left}th{background:#1f4e78;color:white}
+small{color:#657084}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:16px;border-radius:12px}
+</style></head><body><h1>Garmin 러닝 대시보드</h1><small>마지막 데이터 날짜: 2026-12-17 · 데이터 기반 자동 생성</small>
+<div class="grid">
+<div class="card">최근 7일 거리<div class="num">0.0 km</div></div>
+<div class="card">최근 14일 거리<div class="num">0.0 km</div></div>
+<div class="card">최근 30일 거리<div class="num">0.0 km</div></div>
+<div class="card">최근 러닝<div class="num">— km</div><small>페이스 — min/km · HR —</small></div>
+</div><h2>최근 30회 거리 추세</h2><div class="card"><svg viewBox="0 0 940 180" width="100%" role="img"><polyline points="" fill="none" stroke="#2f80ed" stroke-width="4"/></svg><small>각 점은 러닝 활동 1회, Y축은 거리(km)</small></div>
+<h2>최근 러닝 기록</h2><div style="overflow:auto"><table><tr><th>날짜</th><th>활동</th><th>거리</th><th>페이스</th><th>평균 HR</th><th>부하</th><th>효과</th></tr>
+
+</table></div><h2>코칭 리포트 데이터</h2><pre>{
+  "generated_at": "2026-12-17T08:02:45+00:00",
+  "mode": "free_rules_based_garmin_schema_v2",
+  "period_end": "2026-12-17",
+  "windows": {
+    "7_days": {
+      "distance_km": 69.21000000000001,
+      "load": 671.5,
+      "running_days": 6,
+      "sessions": 10
+    },
+    "14_days": {
+      "distance_km": 138.82,
+      "load": 1666.0,
+      "running_days": 12,
+      "sessions": 20
+    },
+    "30_days": {
+      "distance_km": 264.24,
+      "load": 3524.6,
+      "running_days": 25,
+      "sessions": 35
+    }
+  },
+  "latest_activity": {
+    "date": "2026-12-17",
+    "name": "러닝",
+    "distance_km": 13.6,
+    "pace_min_km": 6.1,
+    "avg_hr": 153.0,
+    "max_hr": 172.0,
+    "training_load": 178.6,
+    "training_effect": "TEMPO",
+    "description": "헌혈,출근의 피로인지.. 신발때문인지.. 심박수 폭발!\n확실히 힘들고 뛰고나니 퍼졌다.\n내일은 노바신고 뛰어봐야지"
+  },
+  "vo2max": {
+    "start_30d": 54.9,
+    "latest": 53.3,
+    "change_30d": -1.6
+  },
+  "hard_sessions_last_4_days": [
+    {
+      "date": "2026-12-16",
+      "name": "104초(4:20) 2800m 3set",
+      "label": "LACTATE_THRESHOLD",
+      "load": 192.11190795898438
+    },
+    {
+      "date": "2026-12-17",
+      "name": "러닝",
+      "label": "TEMPO",
+      "load": 178.6227569580078
+    }
+  ],
+  "next_workout": {
+    "recommendation": "휴식 권장. 몸이 무겁거나 피로가 남으면 완전 휴식, 회복되면 25–40분 아주 편한 조깅",
+    "intensity": "회복",
+    "reason": "최근 주간 훈련량이 높고 최근 며칠 강도 세션이 겹쳤거나 마지막 기록에 피로 신호가 있습니다. 내일은 인터벌·템포·언덕 반복을 하지 마세요."
+  },
+  "checks": [
+    "아침에 다리 통증·피로·수면 상태를 확인하고 하나라도 뚜렷하게 나쁘면 휴식",
+    "회복 조깅은 대화 가능한 강도. 목표 페이스를 맞추려고 심박을 억지로 끌어올리지 않기",
+    "통증이 달리면서 악화되거나 비정상적인 심박·어지럼이 있으면 중단",
+    "러닝 후 수분과 탄수화물·단백질 섭취, 충분한 수면"
+  ],
+  "notice": "무료 규칙 기반 분석이며 생성형 AI나 의료 진단이 아닙니다. Garmin 지표와 훈련 기록을 바탕으로 보수적인 운동 권고를 제공합니다."
+}</pre>
+<p><small>규칙 기반 코칭 참고자료이며 의료 진단이 아닙니다.</small></p></body></html>
