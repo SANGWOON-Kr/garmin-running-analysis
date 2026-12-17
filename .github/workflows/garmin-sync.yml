@@ -36,22 +36,36 @@ jobs:
           mkdir -p data/history
           cp data/garmin_latest.json "data/history/$(TZ=Asia/Seoul date +'%Y-%m-%d').json"
 
-      - name: Commit and push daily data
+      - name: Analyze Garmin running data
+        run: |
+          python garmin_analysis_engine.py data/garmin_latest.json --out data/analysis/latest
+
+      - name: Archive analysis results
+        run: |
+          TODAY=$(TZ=Asia/Seoul date +'%Y-%m-%d')
+          mkdir -p "data/analysis/history/$TODAY"
+          cp data/analysis/latest/garmin_analysis.json "data/analysis/history/$TODAY/"
+          cp data/analysis/latest/activities.csv "data/analysis/history/$TODAY/"
+          cp data/analysis/latest/daily_totals.csv "data/analysis/history/$TODAY/"
+
+      - name: Commit and push daily data and analysis
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history/
+          git add data/history/ data/analysis/
           if git diff --cached --quiet; then
-            echo "No new data to commit"
+            echo "No new data or analysis to commit"
           else
-            git commit -m "Archive Garmin data $(TZ=Asia/Seoul date +'%Y-%m-%d')"
+            git commit -m "Garmin daily data and analysis $(TZ=Asia/Seoul date +'%Y-%m-%d')"
             git push
           fi
 
-      - name: Upload Garmin data
+      - name: Upload Garmin data and analysis
         uses: actions/upload-artifact@v4
         with:
           name: garmin-running-data
-          path: data/garmin_latest.json
+          path: |
+            data/garmin_latest.json
+            data/analysis/latest/
           retention-days: 90
           if-no-files-found: error
