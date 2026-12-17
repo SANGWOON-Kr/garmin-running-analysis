@@ -12,7 +12,7 @@ from pathlib import Path
 from openai import OpenAI
 
 
-DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "gpt-6.2-sol")
 
 COACH_INSTRUCTIONS = """
 너는 사용자의 개인 러닝 코치다. 한국어로 데이터 기반 일일 러닝 코칭 보고서를 작성한다.
