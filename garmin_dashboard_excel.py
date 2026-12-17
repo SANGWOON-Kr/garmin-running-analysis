@@ -198,6 +198,13 @@ def main():
     maxv=max(vals or [1]) or 1
     points=" ".join(f"{20+i*900/max(1,len(vals)-1):.1f},{150-(v/maxv)*120:.1f}" for i,v in enumerate(vals))
     coach_text=json.dumps(coach,ensure_ascii=False,indent=2)
+    coach_windows=coach.get("windows",{}) if isinstance(coach,dict) else {}
+    latest_coach=coach.get("latest_activity",{}) if isinstance(coach,dict) else {}
+    vo2=coach.get("vo2max",{}) if isinstance(coach,dict) else {}
+    hard_sessions=coach.get("hard_sessions_last_4_days",[]) if isinstance(coach,dict) else []
+    next_coach=coach.get("next_workout",{}) if isinstance(coach,dict) else {}
+    coach_checks=coach.get("checks",[]) if isinstance(coach,dict) else []
+    coach_notice=coach.get("notice","") if isinstance(coach,dict) else ""
     latest=rows[-1] if rows else {}
     recent7=[r for r in rows if 0 <= date_diff_days(today,r["date"])<7]
     recent14=[r for r in rows if 0 <= date_diff_days(today,r["date"])<14]
@@ -218,7 +225,29 @@ small{{color:#657084}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;backgroun
 </div><h2>최근 30회 거리 추세</h2><div class="card"><svg viewBox="0 0 940 180" width="100%" role="img"><polyline points="{points}" fill="none" stroke="#2f80ed" stroke-width="4"/></svg><small>각 점은 러닝 활동 1회, Y축은 거리(km)</small></div>
 <h2>최근 러닝 기록</h2><div style="overflow:auto"><table><tr><th>날짜</th><th>활동</th><th>거리</th><th>페이스</th><th>평균 HR</th><th>부하</th><th>효과</th></tr>
 {''.join(f"<tr><td>{r['date']}</td><td>{r['name']}</td><td>{fmt(r['km'])} km</td><td>{fmt(r['pace'],2)}</td><td>{fmt(r['hr'],0)}</td><td>{fmt(r['load'])}</td><td>{r['effect']}</td></tr>" for r in rows[-20:])}
-</table></div><h2>코칭 리포트</h2><pre>{coach_text}</pre>
+</table></div><h2>훈련 코칭 리포트</h2>
+<div class="grid">
+<div class="card">최근 7일<div class="num">{fmt(as_num(coach_windows.get("7_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("7_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("7_days",{}).get("load")),0)}</small></div>
+<div class="card">최근 14일<div class="num">{fmt(as_num(coach_windows.get("14_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("14_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("14_days",{}).get("load")),0)}</small></div>
+<div class="card">최근 30일<div class="num">{fmt(as_num(coach_windows.get("30_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("30_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("30_days",{}).get("load")),0)}</small></div>
+<div class="card">VO₂max 변화<div class="num">{fmt(as_num(vo2.get("latest")),1)}</div><small>30일 전 {fmt(as_num(vo2.get("start_30d")),1)} · 변화 {fmt(as_num(vo2.get("change_30d")),1)}</small></div>
+</div>
+<h3>최근 운동</h3><div class="card">
+<p><b>{latest_coach.get("date","—")} · {latest_coach.get("name","—")}</b></p>
+<p>거리 <b>{fmt(as_num(latest_coach.get("distance_km")),2)} km</b>　페이스 <b>{fmt(as_num(latest_coach.get("pace_min_km")),2)} min/km</b>　평균 심박 <b>{fmt(as_num(latest_coach.get("avg_hr")),0)} bpm</b></p>
+<p>훈련 효과: <b>{latest_coach.get("training_effect","—")}</b>　훈련부하: <b>{fmt(as_num(latest_coach.get("training_load")),1)}</b></p>
+<p>{latest_coach.get("description","")}</p>
+</div>
+<h3>최근 강도 훈련</h3><div class="card"><table><tr><th>날짜</th><th>훈련</th><th>분류</th><th>부하</th></tr>
+{''.join(f"<tr><td>{s.get('date','—')}</td><td>{s.get('name','—')}</td><td>{s.get('label','—')}</td><td>{fmt(as_num(s.get('load')),1)}</td></tr>" for s in hard_sessions)}
+</table></div>
+<h3>다음 훈련 추천</h3><div class="card">
+<p><b>{next_coach.get("recommendation","코칭 권고 데이터 없음")}</b></p>
+<p>강도: {next_coach.get("intensity","—")}</p>
+<p>추천 이유: {next_coach.get("reason","—")}</p>
+</div>
+<h3>컨디션 체크</h3><div class="card"><ul>{''.join(f"<li>{item}</li>" for item in coach_checks)}</ul></div>
+<div class="card"><small>{coach_notice}</small></div>
 <p><small>규칙 기반 코칭 참고자료이며 의료 진단이 아닙니다.</small></p></body></html>"""
     html.write_text(html_content,encoding="utf-8")
     print(f"Created: {html}")
