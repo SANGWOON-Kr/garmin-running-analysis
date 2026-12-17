@@ -45,6 +45,11 @@ jobs:
           cp data/coach/latest/coach_report.md "data/coach/history/$DATE/coach_report.md"
           cp data/coach/latest/coach_report.json "data/coach/history/$DATE/coach_report.json"
 
+      - name: Generate dashboard and Excel
+        run: |
+          pip install openpyxl
+          python garmin_dashboard_excel.py data/analysis/latest/garmin_analysis.json --coach data/coach/latest/coach_report.json --out data/reports
+
       - name: Commit and push daily data
         run: |
           git config user.name "github-actions[bot]"
