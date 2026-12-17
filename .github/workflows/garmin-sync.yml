@@ -50,6 +50,58 @@ jobs:
           pip install openpyxl
           python garmin_dashboard_excel.py data/analysis/latest/garmin_analysis.json --coach data/coach/latest/coach_report.json --out data/reports
 
+      - name: Email dashboard and Excel report
+        env:
+          NAVER_EMAIL: ${{ secrets.NAVER_EMAIL }}
+          NAVER_APP_PASSWORD: ${{ secrets.NAVER_APP_PASSWORD }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+        run: |
+          python - <<'PY'
+          import os
+          import smtplib
+          from email.message import EmailMessage
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          sender = os.environ["NAVER_EMAIL"]
+          password = os.environ["NAVER_APP_PASSWORD"]
+          recipient = os.environ["REPORT_EMAIL"]
+
+          now = datetime.now(ZoneInfo("Asia/Seoul"))
+          msg = EmailMessage()
+          msg["Subject"] = f"Garmin 러닝 리포트 - {now:%Y-%m-%d}"
+          msg["From"] = sender
+          msg["To"] = recipient
+          msg.set_content(
+              f"{now:%Y-%m-%d} Garmin 자동 러닝 리포트입니다.\n\n"
+              "첨부된 HTML 대시보드와 Excel 리포트를 확인하세요."
+          )
+
+          files = [
+              ("data/reports/index.html", "index.html", "text", "html"),
+              ("data/reports/garmin_running_report.xlsx",
+               "garmin_running_report.xlsx",
+               "application",
+               "vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+          ]
+
+          for path, filename, maintype, subtype in files:
+              with open(path, "rb") as f:
+                  msg.add_attachment(
+                      f.read(),
+                      maintype=maintype,
+                      subtype=subtype,
+                      filename=filename
+                  )
+
+          with smtplib.SMTP("smtp.naver.com", 587) as smtp:
+              smtp.starttls()
+              smtp.login(sender, password)
+              smtp.send_message(msg)
+
+          print("네이버 메일 리포트 발송 완료")
+          PY
+
       - name: Commit and push daily data
         run: |
           git config user.name "github-actions[bot]"
