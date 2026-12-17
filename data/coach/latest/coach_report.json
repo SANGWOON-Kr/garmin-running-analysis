@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-17T06:21:55+00:00",
+  "mode": "free_offline_rules_based",
+  "metrics_detected": {
+    "distance_km_candidate": 9.08,
+    "training_load_candidate": 91.5,
+    "vo2max_candidate": 55.0,
+    "average_hr_candidate": 140.0
+  },
+  "recommendation": "30–50분 편안한 이지런",
+  "intensity": "낮음~중간",
+  "reason": "데이터상 강한 부담 신호를 확실히 판별할 수 없으므로 기본은 편안한 유산소 러닝입니다.",
+  "checklist": [
+    "대화 가능한 강도로 유지하고 페이스보다 심박·체감 강도를 우선",
+    "다리 피로가 누적되면 30분 이내로 줄이거나 휴식",
+    "오늘은 인터벌·템포·언덕 반복을 하지 않기",
+    "운동 후 수분과 탄수화물·단백질 보충"
+  ],
+  "notice": "무료 규칙 기반 자동 코칭입니다. 생성형 AI의 자연어 추론이 아니며, 입력 JSON 필드 구조에 따라 일부 지표가 자료 없음으로 표시될 수 있습니다."
+}
