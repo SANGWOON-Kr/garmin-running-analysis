@@ -1,42 +1,42 @@
 {
-  "generated_at": "2026-12-17T10:21:11+00:00",
+  "generated_at": "2026-12-18T00:26:15+00:00",
   "mode": "free_rules_based_garmin_schema_v2",
-  "period_end": "2026-12-17",
+  "period_end": "2026-12-18",
   "windows": {
     "7_days": {
       "distance_km": 69.21000000000001,
-      "load": 671.5,
+      "load": 663.9,
       "running_days": 6,
       "sessions": 10
     },
     "14_days": {
       "distance_km": 138.82,
-      "load": 1666.0,
+      "load": 1659.2,
       "running_days": 12,
       "sessions": 20
     },
     "30_days": {
-      "distance_km": 264.24,
-      "load": 3524.6,
+      "distance_km": 260.89,
+      "load": 3406.2,
       "running_days": 25,
       "sessions": 35
     }
   },
   "latest_activity": {
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "name": "러닝",
-    "distance_km": 13.6,
+    "distance_km": 5.3,
     "pace_min_km": 6.1,
-    "avg_hr": 153.0,
-    "max_hr": 172.0,
-    "training_load": 178.6,
-    "training_effect": "TEMPO",
-    "description": "헌혈,출근의 피로인지.. 신발때문인지.. 심박수 폭발!\n확실히 힘들고 뛰고나니 퍼졌다.\n내일은 노바신고 뛰어봐야지"
+    "avg_hr": 141.0,
+    "max_hr": 161.0,
+    "training_load": 74.6,
+    "training_effect": "AEROBIC_BASE",
+    "description": ""
   },
   "vo2max": {
-    "start_30d": 54.9,
-    "latest": 53.3,
-    "change_30d": -1.6
+    "start_30d": 54.6,
+    "latest": 53.2,
+    "change_30d": -1.4
   },
   "hard_sessions_last_4_days": [
     {

@@ -1,21 +1,11 @@
 {
-  "source_collected_at": "2026-12-17",
+  "source_collected_at": "2026-12-18",
   "source_period": {
-    "start": "2026-11-17",
-    "end": "2026-12-17"
+    "start": "2026-11-18",
+    "end": "2026-12-18"
   },
   "activity_count": 36,
   "daily_totals": [
-    {
-      "date": "2026-11-17",
-      "sessions": 1,
-      "distance_km": 9.08,
-      "duration_min": 55.6,
-      "training_load": 91.5,
-      "activities": [
-        "러닝"
-      ]
-    },
     {
       "date": "2026-11-18",
       "sessions": 1,
@@ -275,28 +265,19 @@
       "activities": [
         "러닝"
       ]
+    },
+    {
+      "date": "2026-12-18",
+      "sessions": 1,
+      "distance_km": 5.32,
+      "duration_min": 32.3,
+      "training_load": 74.6,
+      "activities": [
+        "러닝"
+      ]
     }
   ],
   "activities": [
-    {
-      "date": "2026-11-17",
-      "name": "러닝",
-      "type": "running",
-      "distance_km": 9.079,
-      "duration_min": 55.6,
-      "pace_min_km": 6.123597140057613,
-      "avg_hr": 140.0,
-      "max_hr": 159.0,
-      "cadence": 180.53125,
-      "avg_power": 298.0,
-      "training_load": 91.46556091308594,
-      "aerobic_te": 3.0,
-      "anaerobic_te": 0.0,
-      "te_label": "AEROBIC_BASE",
-      "vo2max": 55.0,
-      "elevation_gain_m": 8.0,
-      "description": ""
-    },
     {
       "date": "2026-11-18",
       "name": "C 102초(4:15) 1200m R1분 6set ",
@@ -961,42 +942,54 @@
       "vo2max": 53.0,
       "elevation_gain_m": 18.0,
       "description": "헌혈,출근의 피로인지.. 신발때문인지.. 심박수 폭발!\n확실히 힘들고 뛰고나니 퍼졌다.\n내일은 노바신고 뛰어봐야지"
+    },
+    {
+      "date": "2026-12-18",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 5.316,
+      "duration_min": 32.29,
+      "pace_min_km": 6.073901514017193,
+      "avg_hr": 141.0,
+      "max_hr": 161.0,
+      "cadence": 179.96875,
+      "avg_power": 302.0,
+      "training_load": 74.61160278320312,
+      "aerobic_te": 2.799999952316284,
+      "anaerobic_te": 0.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 53.0,
+      "elevation_gain_m": 8.0,
+      "description": ""
     }
   ],
   "rolling_windows": [
     {
       "period_days": 7,
-      "distance_km": 69.22,
+      "distance_km": 69.21,
       "duration_hours": 6.55,
       "sessions": 10,
       "running_days": 6,
-      "activity_load_sum": 671.5
+      "activity_load_sum": 663.9
     },
     {
       "period_days": 14,
-      "distance_km": 138.84,
+      "distance_km": 138.83,
       "duration_hours": 13.01,
       "sessions": 20,
       "running_days": 12,
-      "activity_load_sum": 1666.0
+      "activity_load_sum": 1659.2
     },
     {
       "period_days": 30,
-      "distance_km": 264.25,
-      "duration_hours": 25.01,
+      "distance_km": 260.9,
+      "duration_hours": 24.85,
       "sessions": 35,
       "running_days": 25,
-      "activity_load_sum": 3524.5
+      "activity_load_sum": 3406.1
     }
   ],
   "vo2max_series": [
-    {
-      "date": "2026-11-17",
-      "vo2max_precise": 54.6,
-      "vo2max_rounded": 55.0,
-      "sport": "RUNNING",
-      "subsport": "GENERIC"
-    },
     {
       "date": "2026-11-18",
       "vo2max_precise": 54.9,
@@ -1164,16 +1157,23 @@
       "vo2max_rounded": 53.0,
       "sport": "RUNNING",
       "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-18",
+      "vo2max_precise": 53.2,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
     }
   ],
   "vo2max_latest": {
-    "date": "2026-12-17",
-    "vo2max_precise": 53.3,
+    "date": "2026-12-18",
+    "vo2max_precise": 53.2,
     "vo2max_rounded": 53.0,
     "sport": "RUNNING",
     "subsport": "GENERIC"
   },
-  "vo2max_change_vs_approx_7_records_ago": -0.2,
+  "vo2max_change_vs_approx_7_records_ago": -0.5,
   "data_quality_notes": [
     "연속 날짜 러닝 여부만으로 회복 상태를 단정하지 않고, 주간 부하·수면·주관적 피로를 함께 평가해야 합니다."
   ],

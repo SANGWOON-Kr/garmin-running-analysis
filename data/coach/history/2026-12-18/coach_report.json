@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-18T00:26:15+00:00",
+  "mode": "free_rules_based_garmin_schema_v2",
+  "period_end": "2026-12-18",
+  "windows": {
+    "7_days": {
+      "distance_km": 69.21000000000001,
+      "load": 663.9,
+      "running_days": 6,
+      "sessions": 10
+    },
+    "14_days": {
+      "distance_km": 138.82,
+      "load": 1659.2,
+      "running_days": 12,
+      "sessions": 20
+    },
+    "30_days": {
+      "distance_km": 260.89,
+      "load": 3406.2,
+      "running_days": 25,
+      "sessions": 35
+    }
+  },
+  "latest_activity": {
+    "date": "2026-12-18",
+    "name": "러닝",
+    "distance_km": 5.3,
+    "pace_min_km": 6.1,
+    "avg_hr": 141.0,
+    "max_hr": 161.0,
+    "training_load": 74.6,
+    "training_effect": "AEROBIC_BASE",
+    "description": ""
+  },
+  "vo2max": {
+    "start_30d": 54.6,
+    "latest": 53.2,
+    "change_30d": -1.4
+  },
+  "hard_sessions_last_4_days": [
+    {
+      "date": "2026-12-16",
+      "name": "104초(4:20) 2800m 3set",
+      "label": "LACTATE_THRESHOLD",
+      "load": 192.11190795898438
+    },
+    {
+      "date": "2026-12-17",
+      "name": "러닝",
+      "label": "TEMPO",
+      "load": 178.6227569580078
+    }
+  ],
+  "next_workout": {
+    "recommendation": "휴식 권장. 몸이 무겁거나 피로가 남으면 완전 휴식, 회복되면 25–40분 아주 편한 조깅",
+    "intensity": "회복",
+    "reason": "최근 주간 훈련량이 높고 최근 며칠 강도 세션이 겹쳤거나 마지막 기록에 피로 신호가 있습니다. 내일은 인터벌·템포·언덕 반복을 하지 마세요."
+  },
+  "checks": [
+    "아침에 다리 통증·피로·수면 상태를 확인하고 하나라도 뚜렷하게 나쁘면 휴식",
+    "회복 조깅은 대화 가능한 강도. 목표 페이스를 맞추려고 심박을 억지로 끌어올리지 않기",
+    "통증이 달리면서 악화되거나 비정상적인 심박·어지럼이 있으면 중단",
+    "러닝 후 수분과 탄수화물·단백질 섭취, 충분한 수면"
+  ],
+  "notice": "무료 규칙 기반 분석이며 생성형 AI나 의료 진단이 아닙니다. Garmin 지표와 훈련 기록을 바탕으로 보수적인 운동 권고를 제공합니다."
+}
