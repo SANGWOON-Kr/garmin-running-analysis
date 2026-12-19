@@ -1,21 +1,11 @@
 {
-  "source_collected_at": "2026-12-18",
+  "source_collected_at": "2026-12-19",
   "source_period": {
-    "start": "2026-11-18",
-    "end": "2026-12-18"
+    "start": "2026-11-19",
+    "end": "2026-12-19"
   },
-  "activity_count": 36,
+  "activity_count": 35,
   "daily_totals": [
-    {
-      "date": "2026-11-18",
-      "sessions": 1,
-      "distance_km": 8.67,
-      "duration_min": 42.0,
-      "training_load": 193.0,
-      "activities": [
-        "C 102초(4:15) 1200m R1분 6set "
-      ]
-    },
     {
       "date": "2026-11-19",
       "sessions": 1,
@@ -278,25 +268,6 @@
     }
   ],
   "activities": [
-    {
-      "date": "2026-11-18",
-      "name": "C 102초(4:15) 1200m R1분 6set ",
-      "type": "track_running",
-      "distance_km": 8.67,
-      "duration_min": 42.03,
-      "pace_min_km": 4.847362596041787,
-      "avg_hr": 151.0,
-      "max_hr": 169.0,
-      "cadence": 182.609375,
-      "avg_power": 325.0,
-      "training_load": 193.0145263671875,
-      "aerobic_te": 3.700000047683716,
-      "anaerobic_te": 2.0,
-      "te_label": "LACTATE_THRESHOLD",
-      "vo2max": 55.0,
-      "elevation_gain_m": 0.0,
-      "description": "왼쪽 허벅지 걷기만 해도 아팠는데 뛰니까 4세트부터 풀림"
-    },
     {
       "date": "2026-11-19",
       "name": "러닝",
@@ -966,37 +937,30 @@
   "rolling_windows": [
     {
       "period_days": 7,
-      "distance_km": 69.21,
-      "duration_hours": 6.55,
-      "sessions": 10,
-      "running_days": 6,
+      "distance_km": 62.39,
+      "duration_hours": 5.92,
+      "sessions": 7,
+      "running_days": 5,
       "activity_load_sum": 663.9
     },
     {
       "period_days": 14,
-      "distance_km": 138.83,
-      "duration_hours": 13.01,
-      "sessions": 20,
-      "running_days": 12,
-      "activity_load_sum": 1659.2
+      "distance_km": 130.06,
+      "duration_hours": 12.24,
+      "sessions": 17,
+      "running_days": 11,
+      "activity_load_sum": 1482.2
     },
     {
       "period_days": 30,
-      "distance_km": 260.9,
-      "duration_hours": 24.85,
-      "sessions": 35,
-      "running_days": 25,
-      "activity_load_sum": 3406.1
+      "distance_km": 251.47,
+      "duration_hours": 23.9,
+      "sessions": 34,
+      "running_days": 24,
+      "activity_load_sum": 3306.9
     }
   ],
   "vo2max_series": [
-    {
-      "date": "2026-11-18",
-      "vo2max_precise": 54.9,
-      "vo2max_rounded": 55.0,
-      "sport": "RUNNING",
-      "subsport": "TRACK"
-    },
     {
       "date": "2026-11-19",
       "vo2max_precise": 54.6,
