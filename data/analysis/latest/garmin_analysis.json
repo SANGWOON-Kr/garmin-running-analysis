@@ -1,21 +1,11 @@
 {
-  "source_collected_at": "2026-12-19",
+  "source_collected_at": "2026-12-20",
   "source_period": {
-    "start": "2026-11-19",
-    "end": "2026-12-19"
+    "start": "2026-11-20",
+    "end": "2026-12-20"
   },
-  "activity_count": 35,
+  "activity_count": 34,
   "daily_totals": [
-    {
-      "date": "2026-11-19",
-      "sessions": 1,
-      "distance_km": 9.43,
-      "duration_min": 57.0,
-      "training_load": 99.2,
-      "activities": [
-        "러닝"
-      ]
-    },
     {
       "date": "2026-11-20",
       "sessions": 1,
@@ -268,25 +258,6 @@
     }
   ],
   "activities": [
-    {
-      "date": "2026-11-19",
-      "name": "러닝",
-      "type": "running",
-      "distance_km": 9.426,
-      "duration_min": 56.98,
-      "pace_min_km": 6.045430945467952,
-      "avg_hr": 143.0,
-      "max_hr": 156.0,
-      "cadence": 183.78125,
-      "avg_power": 310.0,
-      "training_load": 99.21697998046875,
-      "aerobic_te": 3.0999999046325684,
-      "anaerobic_te": 0.0,
-      "te_label": "AEROBIC_BASE",
-      "vo2max": 55.0,
-      "elevation_gain_m": 12.0,
-      "description": "아직 통증 있음 페이스 올리면 괜찮아지고\n운동종료 후에도 괜찮아짐. 이상함 오후부터 맛탱이감"
-    },
     {
       "date": "2026-11-20",
       "name": "러닝",
@@ -937,37 +908,30 @@
   "rolling_windows": [
     {
       "period_days": 7,
-      "distance_km": 62.39,
-      "duration_hours": 5.92,
-      "sessions": 7,
-      "running_days": 5,
+      "distance_km": 44.25,
+      "duration_hours": 4.23,
+      "sessions": 6,
+      "running_days": 4,
       "activity_load_sum": 663.9
     },
     {
       "period_days": 14,
-      "distance_km": 130.06,
-      "duration_hours": 12.24,
-      "sessions": 17,
-      "running_days": 11,
-      "activity_load_sum": 1482.2
+      "distance_km": 104.59,
+      "duration_hours": 9.92,
+      "sessions": 16,
+      "running_days": 10,
+      "activity_load_sum": 1229.9
     },
     {
       "period_days": 30,
-      "distance_km": 251.47,
-      "duration_hours": 23.9,
-      "sessions": 34,
-      "running_days": 24,
-      "activity_load_sum": 3306.9
+      "distance_km": 246.22,
+      "duration_hours": 23.36,
+      "sessions": 33,
+      "running_days": 23,
+      "activity_load_sum": 3229.3
     }
   ],
   "vo2max_series": [
-    {
-      "date": "2026-11-19",
-      "vo2max_precise": 54.6,
-      "vo2max_rounded": 55.0,
-      "sport": "RUNNING",
-      "subsport": "GENERIC"
-    },
     {
       "date": "2026-11-20",
       "vo2max_precise": 54.5,
