@@ -83,15 +83,29 @@ def nested_records(data, keys):
     return []
 
 def recovery_date(x):
-    return str(first(x, ["calendarDate", "date", "startTimeLocal"], ""))[:10]
+    value = first(x, ["calendarDate", "date", "startTimeLocal", "timestamp", "startTimestampLocal"], "")
+    if isinstance(value, (int, float)):
+        try:
+            # Garmin timestamps are milliseconds since Unix epoch.
+            value = datetime.fromtimestamp(value / 1000).strftime("%Y-%m-%d")
+        except (OverflowError, OSError, ValueError):
+            value = ""
+    return str(value or "")[:10]
 
 def get_recovery_rows(raw):
     hrv_data = raw.get("hrv", {}) if isinstance(raw, dict) else {}
     sleep_data = raw.get("sleep", {}) if isinstance(raw, dict) else {}
     bb_data = raw.get("body_battery", raw.get("bodyBattery", {})) if isinstance(raw, dict) else {}
     hrvs = nested_records(hrv_data, ["hrvSummaries", "dailyHrv", "summaries"])
-    sleeps = nested_records(sleep_data, ["dailySleepDTO", "sleepSummaries", "summaries"])
-    batteries = nested_records(bb_data, ["bodyBatteryDaily", "dailyBodyBattery", "summaries"])
+    # Garmin sleep API commonly returns a direct list in raw["sleep"].
+    sleeps = nested_records(sleep_data, [
+        "dailySleepDTO", "sleepSummaries", "summaries", "sleep"
+    ])
+    # Garmin Body Battery may be wrapped under different API response keys.
+    batteries = nested_records(bb_data, [
+        "bodyBatteryDaily", "dailyBodyBattery", "bodyBattery", "bodyBatteryValues",
+        "bodyBatteryValuesArray", "dailySummaries", "summaries", "records"
+    ])
     by_date = {}
     for x in hrvs:
         if isinstance(x, dict) and recovery_date(x):
@@ -119,11 +133,12 @@ def get_recovery_rows(raw):
     for x in batteries:
         if isinstance(x, dict) and recovery_date(x):
             by_date.setdefault(recovery_date(x), {})["battery"] = {
-                "charged": as_num(first(x, ["charged", "charge"])),
-                "drained": as_num(first(x, ["drained", "drain"])),
-                "start": as_num(first(x, ["startValue", "bodyBatteryStart"])),
-                "end": as_num(first(x, ["endValue", "bodyBatteryEnd", "maxValue"])),
-                "feedback": first(x, ["dynamicFeedback", "feedbackPhrase"], "")
+                "charged": as_num(first(x, ["charged", "charge", "chargedValue", "chargeValue"])),
+                "drained": as_num(first(x, ["drained", "drain", "drainedValue", "drainValue"])),
+                "start": as_num(first(x, ["startValue", "bodyBatteryStart", "start"])),
+                "end": as_num(first(x, ["endValue", "bodyBatteryEnd", "maxValue", "end"])),
+                "feedback": first(x, ["dynamicFeedback", "feedbackPhrase", "feedback"], "")
+
             }
     return [{"date": d, **by_date[d]} for d in sorted(by_date)]
 
@@ -149,7 +164,18 @@ def main():
     rows=[normalize(x) for x in activities_from(raw)]
     rows=[x for x in rows if x["date"] and x["km"] is not None]
     rows.sort(key=lambda x:x["date"])
-    recovery_rows = get_recovery_rows(raw)
+    # The analysis JSON may contain only processed running metrics. Recovery
+    # records are often still in the original Garmin sync JSON, so fall back
+    # to that file when the analysis input has no sleep/HRV/Body Battery data.
+    recovery_source = raw
+    has_recovery = isinstance(raw, dict) and any(
+        key in raw for key in ("hrv", "sleep", "body_battery", "bodyBattery")
+    )
+    if not has_recovery:
+        synced = read_json("data/garmin_latest.json")
+        if isinstance(synced, dict):
+            recovery_source = synced
+    recovery_rows = get_recovery_rows(recovery_source)
     today=rows[-1]["date"] if rows else datetime.now().strftime("%Y-%m-%d")
     out=Path(args.out); out.mkdir(parents=True,exist_ok=True)
     xlsx=out/"garmin_running_report.xlsx"
