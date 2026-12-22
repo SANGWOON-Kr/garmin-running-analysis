@@ -66,6 +66,70 @@ def date_diff_days(day1, day2):
     except (ValueError, TypeError):
         return 99999
 
+
+def nested_records(data, keys):
+    if isinstance(data, list):
+        return data
+    if not isinstance(data, dict):
+        return []
+    for key in keys:
+        if isinstance(data.get(key), list):
+            return data[key]
+    for value in data.values():
+        if isinstance(value, dict):
+            found = nested_records(value, keys)
+            if found:
+                return found
+    return []
+
+def recovery_date(x):
+    return str(first(x, ["calendarDate", "date", "startTimeLocal"], ""))[:10]
+
+def get_recovery_rows(raw):
+    hrv_data = raw.get("hrv", {}) if isinstance(raw, dict) else {}
+    sleep_data = raw.get("sleep", {}) if isinstance(raw, dict) else {}
+    bb_data = raw.get("body_battery", raw.get("bodyBattery", {})) if isinstance(raw, dict) else {}
+    hrvs = nested_records(hrv_data, ["hrvSummaries", "dailyHrv", "summaries"])
+    sleeps = nested_records(sleep_data, ["dailySleepDTO", "sleepSummaries", "summaries"])
+    batteries = nested_records(bb_data, ["bodyBatteryDaily", "dailyBodyBattery", "summaries"])
+    by_date = {}
+    for x in hrvs:
+        if isinstance(x, dict) and recovery_date(x):
+            by_date.setdefault(recovery_date(x), {})["hrv"] = {
+                "night": as_num(first(x, ["lastNightAvg", "lastNightAverage"])),
+                "weekly": as_num(first(x, ["weeklyAvg", "weeklyAverage"])),
+                "status": first(x, ["status", "feedbackPhrase"], "—"),
+                "low": as_num(first(x.get("baseline", {}), ["balancedLow", "lowUpper"])),
+                "high": as_num(first(x.get("baseline", {}), ["balancedUpper"]))
+            }
+    for x in sleeps:
+        if isinstance(x, dict) and recovery_date(x):
+            scores = x.get("sleepScores", {})
+            overall = scores.get("overall", {}) if isinstance(scores, dict) else {}
+            by_date.setdefault(recovery_date(x), {})["sleep"] = {
+                "score": as_num(first(overall, ["value", "score"])),
+                "seconds": as_num(first(x, ["sleepTimeSeconds", "sleepDurationSeconds"])),
+                "deep": as_num(first(x, ["deepSleepSeconds"])),
+                "rem": as_num(first(x, ["remSleepSeconds"])),
+                "light": as_num(first(x, ["lightSleepSeconds"])),
+                "awake": as_num(first(x, ["awakeSleepSeconds"])),
+                "hr": as_num(first(x, ["avgHeartRate", "averageHeartRate"])),
+                "stress": as_num(first(x, ["avgSleepStress"]))
+            }
+    for x in batteries:
+        if isinstance(x, dict) and recovery_date(x):
+            by_date.setdefault(recovery_date(x), {})["battery"] = {
+                "charged": as_num(first(x, ["charged", "charge"])),
+                "drained": as_num(first(x, ["drained", "drain"])),
+                "start": as_num(first(x, ["startValue", "bodyBatteryStart"])),
+                "end": as_num(first(x, ["endValue", "bodyBatteryEnd", "maxValue"])),
+                "feedback": first(x, ["dynamicFeedback", "feedbackPhrase"], "")
+            }
+    return [{"date": d, **by_date[d]} for d in sorted(by_date)]
+
+def hours_from_seconds(v):
+    return "—" if v is None else f"{v / 3600:.1f} h"
+
 def style_header(ws, row=1):
     for c in ws[row]:
         c.font = Font(bold=True, color="FFFFFF")
@@ -85,6 +149,7 @@ def main():
     rows=[normalize(x) for x in activities_from(raw)]
     rows=[x for x in rows if x["date"] and x["km"] is not None]
     rows.sort(key=lambda x:x["date"])
+    recovery_rows = get_recovery_rows(raw)
     today=rows[-1]["date"] if rows else datetime.now().strftime("%Y-%m-%d")
     out=Path(args.out); out.mkdir(parents=True,exist_ok=True)
     xlsx=out/"garmin_running_report.xlsx"
@@ -192,6 +257,25 @@ def main():
         if co.cell(row,1).value in ("다음 훈련","컨디션 체크","VO₂max"):
             co.cell(row,1).font=Font(bold=True,color="1F4E78")
 
+
+    # Daily recovery metrics from Garmin sleep, HRV and Body Battery records.
+    rec=wb.create_sheet("회복지표")
+    rec.append(["날짜","야간 HRV","주간 평균 HRV","HRV 상태","기준 하한","기준 상한",
+                "수면 점수","수면시간(h)","깊은 수면(h)","REM(h)","얕은 수면(h)","깨어있던 시간(h)",
+                "수면 평균심박","수면 스트레스","BB 충전","BB 소모","BB 시작","BB 종료","회복 피드백"])
+    for x in recovery_rows:
+        h=x.get("hrv",{}); s=x.get("sleep",{}); b=x.get("battery",{})
+        rec.append([x["date"],h.get("night"),h.get("weekly"),h.get("status","—"),h.get("low"),h.get("high"),
+            s.get("score"),s.get("seconds")/3600 if s.get("seconds") is not None else None,
+            s.get("deep")/3600 if s.get("deep") is not None else None,
+            s.get("rem")/3600 if s.get("rem") is not None else None,
+            s.get("light")/3600 if s.get("light") is not None else None,
+            s.get("awake")/3600 if s.get("awake") is not None else None,
+            s.get("hr"),s.get("stress"),b.get("charged"),b.get("drained"),b.get("start"),b.get("end"),b.get("feedback","")])
+    style_header(rec); rec.freeze_panes="A2"; rec.auto_filter.ref=rec.dimensions
+    for i,w in enumerate([14,12,14,18,12,12,12,13,12,12,12,14,14,14,12,12,12,12,35],1):
+        rec.column_dimensions[get_column_letter(i)].width=w
+
     wb.save(xlsx)
 
     vals=[r["km"] for r in rows[-30:]]
@@ -225,6 +309,13 @@ small{{color:#657084}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;backgroun
 </div><h2>최근 30회 거리 추세</h2><div class="card"><svg viewBox="0 0 940 180" width="100%" role="img"><polyline points="{points}" fill="none" stroke="#2f80ed" stroke-width="4"/></svg><small>각 점은 러닝 활동 1회, Y축은 거리(km)</small></div>
 <h2>최근 러닝 기록</h2><div style="overflow:auto"><table><tr><th>날짜</th><th>활동</th><th>거리</th><th>페이스</th><th>평균 HR</th><th>부하</th><th>효과</th></tr>
 {''.join(f"<tr><td>{r['date']}</td><td>{r['name']}</td><td>{fmt(r['km'])} km</td><td>{fmt(r['pace'],2)}</td><td>{fmt(r['hr'],0)}</td><td>{fmt(r['load'])}</td><td>{r['effect']}</td></tr>" for r in rows[-20:])}
+</table></div><h2>회복 지표</h2>
+<div class="grid">
+<div class="card">최근 야간 HRV<div class="num">{fmt(as_num((recovery_rows[-1].get("hrv",{}).get("night") if recovery_rows else None)),0)}</div><small>주간 평균 {fmt(as_num((recovery_rows[-1].get("hrv",{}).get("weekly") if recovery_rows else None)),0)} · 상태 {(recovery_rows[-1].get("hrv",{}).get("status","데이터 없음") if recovery_rows else "데이터 없음")}</small></div>
+<div class="card">최근 수면 점수<div class="num">{fmt(as_num((recovery_rows[-1].get("sleep",{}).get("score") if recovery_rows else None)),0)}</div><small>수면시간 {hours_from_seconds(recovery_rows[-1].get("sleep",{}).get("seconds") if recovery_rows else None)}</small></div>
+<div class="card">Body Battery 충전<div class="num">{fmt(as_num((recovery_rows[-1].get("battery",{}).get("charged") if recovery_rows else None)),0)}</div><small>소모 {fmt(as_num((recovery_rows[-1].get("battery",{}).get("drained") if recovery_rows else None)),0)}</small></div>
+</div><h3>최근 회복 기록</h3><div style="overflow:auto"><table><tr><th>날짜</th><th>야간 HRV</th><th>주간 HRV</th><th>상태</th><th>수면 점수</th><th>수면시간</th><th>BB 충전</th><th>BB 소모</th></tr>
+{''.join(f"<tr><td>{x['date']}</td><td>{fmt(as_num(x.get('hrv',{}).get('night')),0)}</td><td>{fmt(as_num(x.get('hrv',{}).get('weekly')),0)}</td><td>{x.get('hrv',{}).get('status','—')}</td><td>{fmt(as_num(x.get('sleep',{}).get('score')),0)}</td><td>{hours_from_seconds(x.get('sleep',{}).get('seconds'))}</td><td>{fmt(as_num(x.get('battery',{}).get('charged')),0)}</td><td>{fmt(as_num(x.get('battery',{}).get('drained')),0)}</td></tr>" for x in recovery_rows[-14:])}
 </table></div><h2>훈련 코칭 리포트</h2>
 <div class="grid">
 <div class="card">최근 7일<div class="num">{fmt(as_num(coach_windows.get("7_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("7_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("7_days",{}).get("load")),0)}</small></div>
