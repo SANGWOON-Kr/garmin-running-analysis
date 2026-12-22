@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-12-21T00:36:35+00:00",
+  "generated_at": "2026-12-22T00:28:44+00:00",
   "mode": "free_rules_based_garmin_schema_v2",
-  "period_end": "2026-12-21",
+  "period_end": "2026-12-22",
   "windows": {
     "7_days": {
-      "distance_km": 50.29,
-      "load": 771.9,
+      "distance_km": 62.28,
+      "load": 828.4,
       "running_days": 5,
       "sessions": 7
     },
     "14_days": {
-      "distance_km": 110.62,
-      "load": 1337.9,
+      "distance_km": 124.74000000000001,
+      "load": 1404.6,
       "running_days": 11,
       "sessions": 17
     },
     "30_days": {
-      "distance_km": 248.14,
-      "load": 3286.1,
-      "running_days": 23,
-      "sessions": 33
+      "distance_km": 273.58,
+      "load": 3505.7,
+      "running_days": 24,
+      "sessions": 34
     }
   },
   "latest_activity": {
-    "date": "2026-12-20",
-    "name": "트랙 러닝",
-    "distance_km": 6.0,
-    "pace_min_km": 5.4,
-    "avg_hr": 135.0,
-    "max_hr": 169.0,
-    "training_load": 108.0,
+    "date": "2026-12-22",
+    "name": "존2(540) 110분 + MP 5km(500)",
+    "distance_km": 25.4,
+    "pace_min_km": 5.5,
+    "avg_hr": 144.0,
+    "max_hr": 161.0,
+    "training_load": 219.6,
     "training_effect": "AEROBIC_BASE",
-    "description": ""
+    "description": "7바퀴 센팍"
   },
   "vo2max": {
     "start_30d": 54.2,

@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-12-22T00:28:44+00:00",
+  "mode": "free_rules_based_garmin_schema_v2",
+  "period_end": "2026-12-22",
+  "windows": {
+    "7_days": {
+      "distance_km": 62.28,
+      "load": 828.4,
+      "running_days": 5,
+      "sessions": 7
+    },
+    "14_days": {
+      "distance_km": 124.74000000000001,
+      "load": 1404.6,
+      "running_days": 11,
+      "sessions": 17
+    },
+    "30_days": {
+      "distance_km": 273.58,
+      "load": 3505.7,
+      "running_days": 24,
+      "sessions": 34
+    }
+  },
+  "latest_activity": {
+    "date": "2026-12-22",
+    "name": "존2(540) 110분 + MP 5km(500)",
+    "distance_km": 25.4,
+    "pace_min_km": 5.5,
+    "avg_hr": 144.0,
+    "max_hr": 161.0,
+    "training_load": 219.6,
+    "training_effect": "AEROBIC_BASE",
+    "description": "7바퀴 센팍"
+  },
+  "vo2max": {
+    "start_30d": 54.2,
+    "latest": 53.3,
+    "change_30d": -0.9
+  },
+  "hard_sessions_last_4_days": [],
+  "next_workout": {
+    "recommendation": "30–45분 편안한 회복 조깅 또는 휴식",
+    "intensity": "낮음",
+    "reason": "최근 7일 훈련량이 높은 편입니다. 페이스보다 대화 가능한 체감 강도와 편안한 심박을 우선하세요."
+  },
+  "checks": [
+    "아침에 다리 통증·피로·수면 상태를 확인하고 하나라도 뚜렷하게 나쁘면 휴식",
+    "회복 조깅은 대화 가능한 강도. 목표 페이스를 맞추려고 심박을 억지로 끌어올리지 않기",
+    "통증이 달리면서 악화되거나 비정상적인 심박·어지럼이 있으면 중단",
+    "러닝 후 수분과 탄수화물·단백질 섭취, 충분한 수면"
+  ],
+  "notice": "무료 규칙 기반 분석이며 생성형 AI나 의료 진단이 아닙니다. Garmin 지표와 훈련 기록을 바탕으로 보수적인 운동 권고를 제공합니다."
+}
