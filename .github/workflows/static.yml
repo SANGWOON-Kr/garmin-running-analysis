@@ -1,14 +1,10 @@
 
-name: Deploy Garmin Dashboard
+name: Deploy static content to Pages
 
 on:
-  workflow_run:
-    workflows: ["Garmin Daily Data Sync"]
-    types:
-      - completed
+  push:
+    branches: ["main"]
   workflow_dispatch:
-  schedule:
-    - cron: "30 0 * * *"
 
 permissions:
   contents: read
@@ -16,12 +12,11 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
 
 jobs:
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -34,10 +29,10 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload dashboard only
+      - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: data/reports
+          path: '.'
 
       - name: Deploy to GitHub Pages
         id: deployment
