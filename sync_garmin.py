@@ -1,4 +1,3 @@
-
 import json
 import os
 from datetime import date, timedelta
@@ -22,6 +21,7 @@ def main():
         token = authenticator.obtain_token(resolve_api_key())
 
     with GarminPersonalApiClient(token.access_token) as client:
+        # Existing: running activities from the last 30 days
         activities = client.search_activities(
             start=0,
             limit=100,
@@ -30,7 +30,27 @@ def main():
             activity_type="running",
         )
 
+        # Existing: daily VO2max
         vo2max = client.get_daily_vo2_max(
+            start_date.isoformat(),
+            end_date.isoformat(),
+        )
+
+        # Added: sleep summaries (includes sleep duration/score and sleep stages
+        # when Garmin has them for the date)
+        sleep = client.get_daily_sleep_summaries(
+            start_date.isoformat(),
+            end_date.isoformat(),
+        )
+
+        # Added: daily HRV summaries
+        hrv = client.get_daily_hrv_summaries(
+            start_date.isoformat(),
+            end_date.isoformat(),
+        )
+
+        # Added: daily Body Battery reports
+        body_battery = client.get_daily_body_battery(
             start_date.isoformat(),
             end_date.isoformat(),
         )
@@ -43,6 +63,9 @@ def main():
         },
         "activities": activities,
         "vo2max": vo2max,
+        "sleep": sleep,
+        "hrv": hrv,
+        "body_battery": body_battery,
     }
 
     output = Path("data")
@@ -55,6 +78,7 @@ def main():
 
     print("Garmin data collection completed.")
     print(f"Period: {start_date} ~ {end_date}")
+    print("Added wellness data: sleep, HRV, Body Battery")
     print("Data saved to data/garmin_latest.json")
 
 
