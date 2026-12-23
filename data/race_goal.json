@@ -1,0 +1,9 @@
+{
+  "race_name": "목표 마라톤",
+  "race_date": "",
+  "distance_km": 42.195,
+  "race_type": "road_marathon",
+  "goal_time": "03:40:00",
+  "course": "도로 코스",
+  "available_training_days": 6
+}
