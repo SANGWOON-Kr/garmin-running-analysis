@@ -1,9 +1,9 @@
 {
-  "race_name": "목표 마라톤",
-  "race_date": "",
+  "race_name": "2027 서울마라(97동아)",
+  "race_date": "20270321",
   "distance_km": 42.195,
   "race_type": "road_marathon",
-  "goal_time": "03:40:00",
-  "course": "도로 코스",
+  "goal_time": "03:25:00",
+  "course": "PB코스",
   "available_training_days": 6
 }
