@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T03:46:22+00:00",
+  "generated_at": "2026-12-23T05:02:30+00:00",
   "mode": "free_rules_based_garmin_recovery_racecoach_v3",
   "period_end": "2026-12-23",
   "windows": {
@@ -51,7 +51,7 @@
     "hrv_last_night": 62.0,
     "hrv_weekly_avg": 50.0,
     "hrv_status": "UNBALANCED",
-    "body_battery_latest": 50.0,
+    "body_battery_latest": 48.0,
     "body_battery_charged": 60.0,
     "body_battery_drained": 40.0
   },
@@ -321,7 +321,102 @@
       "adjusted": "30–45분 이지런 또는 휴식; 강도 세션은 쉬운 유산소로 대체",
       "reason": "회복 주의 신호가 있어 강도 훈련을 낮춥니다.",
       "recovery_status": "회복 주의",
-      "note": "요일과 회복/훈련부하 규칙을 이용한 권고입니다. 주간 계획 전체 자동 재배치는 아닙니다."
+      "note": "요일과 회복/훈련부하 규칙을 이용한 권고입니다."
+    },
+    "weekly_adaptation": {
+      "week_start": "2026-12-21",
+      "week_end": "2026-12-27",
+      "comparison": [
+        {
+          "date": "2026-12-21",
+          "planned": "휴식 또는 회복 조깅",
+          "actual_km": 0,
+          "actual_names": [],
+          "status": "계획 휴식/미기록"
+        },
+        {
+          "date": "2026-12-22",
+          "planned": "역치/템포 훈련",
+          "actual_km": 25.4,
+          "actual_names": [
+            "존2(540) 110분 + MP 5km(500)"
+          ],
+          "status": "실제 훈련 있음"
+        },
+        {
+          "date": "2026-12-23",
+          "planned": "이지런",
+          "actual_km": 10.3,
+          "actual_names": [
+            "300m 74초(407) / 100m 35초(550) × 16회",
+            "트랙 러닝",
+            "트랙 러닝"
+          ],
+          "status": "실제 훈련 있음"
+        },
+        {
+          "date": "2026-12-24",
+          "planned": "짧은 인터벌/언덕 반복 (회복 양호 시)",
+          "actual_km": 0,
+          "actual_names": [],
+          "status": "예정"
+        },
+        {
+          "date": "2026-12-25",
+          "planned": "휴식 또는 회복 조깅",
+          "actual_km": 0,
+          "actual_names": [],
+          "status": "예정"
+        },
+        {
+          "date": "2026-12-26",
+          "planned": "대회 특화 중거리/장거리",
+          "actual_km": 0,
+          "actual_names": [],
+          "status": "예정"
+        },
+        {
+          "date": "2026-12-27",
+          "planned": "이지런 또는 주간 장거리",
+          "actual_km": 0,
+          "actual_names": [],
+          "status": "예정"
+        }
+      ],
+      "remaining_adjustments": [
+        {
+          "date": "2026-12-24",
+          "original": "짧은 인터벌/언덕 반복 (회복 양호 시)",
+          "adjusted": "30–45분 이지런 또는 휴식; 강도/장거리 세션은 연기하거나 축소",
+          "reason": "회복 주의 또는 최근 강도 세션 중복으로 품질 훈련·장거리를 낮춤."
+        },
+        {
+          "date": "2026-12-25",
+          "original": "휴식 또는 회복 조깅",
+          "adjusted": "30–45분 편안한 이지런 또는 휴식",
+          "reason": "회복 주의 신호로 시간과 강도를 낮춤."
+        },
+        {
+          "date": "2026-12-26",
+          "original": "대회 특화 중거리/장거리",
+          "adjusted": "30–45분 이지런 또는 휴식; 강도/장거리 세션은 연기하거나 축소",
+          "reason": "회복 주의 또는 최근 강도 세션 중복으로 품질 훈련·장거리를 낮춤."
+        },
+        {
+          "date": "2026-12-27",
+          "original": "이지런 또는 주간 장거리",
+          "adjusted": "30–45분 이지런 또는 휴식; 강도/장거리 세션은 연기하거나 축소",
+          "reason": "회복 주의 또는 최근 강도 세션 중복으로 품질 훈련·장거리를 낮춤."
+        }
+      ],
+      "adjustment_trigger": {
+        "recovery_status": "회복 주의",
+        "recovery_score": 3,
+        "hard_sessions_last_4_days": 1,
+        "recent_7d_km": 60.7,
+        "quality_sessions_reduced": true
+      },
+      "note": "이번 주 실제 기록과 요일별 기본 계획을 비교하고, 오늘 회복/최근 강도세션 신호로 남은 날짜를 보수적으로 조정하는 규칙 기반 기능입니다. 누락된 러닝을 보충하려고 훈련을 몰아넣지 않습니다."
     }
   },
   "checks": [
