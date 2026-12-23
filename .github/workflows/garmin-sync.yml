@@ -162,9 +162,15 @@ jobs:
           msg["Subject"] = f"Garmin 러닝 리포트 - {now:%Y-%m-%d}"
           msg["From"] = sender
           msg["To"] = recipient
+          coach_path = "data/coach/latest/coach_report.md"
+          with open(coach_path, "r", encoding="utf-8") as f:
+              coach_report = f.read()
+
           msg.set_content(
-              f"{now:%Y-%m-%d} Garmin 자동 러닝 리포트입니다.\\n\\n"
-              "첨부된 HTML 대시보드와 Excel 리포트를 확인하세요."
+              f"{now:%Y-%m-%d} Garmin 상세 러닝 코칭 리포트\\n\\n"
+              "아래에 상세 코칭 내용을 포함했습니다.\\n"
+              "HTML 대시보드와 Excel, Markdown 원문도 첨부합니다.\\n\\n"
+              + coach_report
           )
 
           files = [
@@ -173,6 +179,7 @@ jobs:
                "garmin_running_report.xlsx",
                "application",
                "vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+              ("data/coach/latest/coach_report.md", "coach_report.md", "text", "markdown"),
           ]
 
           for path, filename, maintype, subtype in files:
