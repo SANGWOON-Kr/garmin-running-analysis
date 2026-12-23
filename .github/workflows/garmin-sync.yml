@@ -5,6 +5,49 @@ on:
     - cron: "0 9 * * *"
       timezone: "Asia/Seoul"
   workflow_dispatch:
+    inputs:
+      race_name:
+        description: "대회명 (비우면 저장된 설정 유지)"
+        required: false
+        default: ""
+        type: string
+      race_date:
+        description: "대회 날짜 YYYY-MM-DD (비우면 저장된 설정 유지)"
+        required: false
+        default: ""
+        type: string
+      distance_km:
+        description: "대회 거리 km (예: 42.195)"
+        required: false
+        default: ""
+        type: string
+      goal_time:
+        description: "목표 기록 HH:MM:SS (예: 03:40:00)"
+        required: false
+        default: ""
+        type: string
+      race_type:
+        description: "대회 유형"
+        required: false
+        default: "road_marathon"
+        type: choice
+        options:
+          - road_marathon
+          - half_marathon
+          - 10k
+          - 5k
+          - trail
+          - other
+      course:
+        description: "코스 특징 (평지/언덕/트레일 등)"
+        required: false
+        default: ""
+        type: string
+      available_training_days:
+        description: "주간 훈련 가능 일수 1~7"
+        required: false
+        default: "6"
+        type: string
 
 permissions:
   contents: write
@@ -25,6 +68,53 @@ jobs:
       - name: Install requirements
         run: pip install -r requirements.txt
 
+      - name: Save race goal from workflow inputs
+        env:
+          RACE_NAME: ${{ inputs.race_name }}
+          RACE_DATE: ${{ inputs.race_date }}
+          DISTANCE_KM: ${{ inputs.distance_km }}
+          GOAL_TIME: ${{ inputs.goal_time }}
+          RACE_TYPE: ${{ inputs.race_type }}
+          COURSE: ${{ inputs.course }}
+          TRAINING_DAYS: ${{ inputs.available_training_days }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          path = Path("data/race_goal.json")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          existing = {}
+          if path.exists():
+              try:
+                  existing = json.loads(path.read_text(encoding="utf-8"))
+              except json.JSONDecodeError:
+                  existing = {}
+
+          # Scheduled daily runs have empty workflow inputs, so retain saved race details.
+          race_date = os.environ.get("RACE_DATE", "").strip()
+          if race_date:
+              existing["race_date"] = race_date
+              for env_key, config_key in [
+                  ("RACE_NAME", "race_name"),
+                  ("DISTANCE_KM", "distance_km"),
+                  ("GOAL_TIME", "goal_time"),
+                  ("RACE_TYPE", "race_type"),
+                  ("COURSE", "course"),
+                  ("TRAINING_DAYS", "available_training_days"),
+              ]:
+                  value = os.environ.get(env_key, "").strip()
+                  if value:
+                      if config_key in ("distance_km", "available_training_days"):
+                          existing[config_key] = float(value) if config_key == "distance_km" else int(value)
+                      else:
+                          existing[config_key] = value
+              path.write_text(json.dumps(existing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+              print(f"대회 설정을 입력값으로 갱신했습니다: {race_date}")
+          else:
+              print("대회 날짜 입력 없음. 저장소의 기존 data/race_goal.json 설정을 유지합니다.")
+          PY
+
       - name: Collect Garmin data
         env:
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
@@ -34,7 +124,7 @@ jobs:
         run: python garmin_analysis_engine.py data/garmin_latest.json --out data/analysis/latest
 
       - name: Free offline coaching report
-        run: python garmin_ai_coach.py data/analysis/latest/garmin_analysis.json --out data/coach/latest
+        run: python garmin_ai_coach.py data/analysis/latest/garmin_analysis.json --raw data/garmin_latest.json --race-config data/race_goal.json --out data/coach/latest
 
       - name: Archive Garmin and coaching reports
         run: |
@@ -73,7 +163,7 @@ jobs:
           msg["From"] = sender
           msg["To"] = recipient
           msg.set_content(
-              f"{now:%Y-%m-%d} Garmin 자동 러닝 리포트입니다.\n\n"
+              f"{now:%Y-%m-%d} Garmin 자동 러닝 리포트입니다.\\n\\n"
               "첨부된 HTML 대시보드와 Excel 리포트를 확인하세요."
           )
 
