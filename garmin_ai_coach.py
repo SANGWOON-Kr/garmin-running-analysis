@@ -424,15 +424,78 @@ def main():
             "date": row["date"], "original": original, "adjusted": adjusted, "reason": reason
         })
 
+    # Recalculate a sensible remaining-week volume target from recent training,
+    # current-week completed mileage, recovery signals, and hard-session density.
+    completed_week_km = sum(num(a.get("distance_km")) or 0 for _, a in week_activities)
+    planned_week_km = round1(w7["distance_km"]) or 0
+    if recovery["status"] in ("회복 저조", "회복 자료 부족"):
+        volume_factor = 0.65
+        week_volume_advice = "회복 저조/자료 부족: 이번 주 목표량을 최근 7일 기준의 약 65%로 낮추고 강도·장거리는 보류."
+    elif recovery["status"] == "회복 주의" or suppress_quality:
+        volume_factor = 0.80
+        week_volume_advice = "회복 주의 또는 강도 세션 집중: 이번 주 목표량을 최근 7일 기준의 약 80%로 낮추고 품질 훈련은 이지런으로 대체."
+    else:
+        volume_factor = 1.00
+        week_volume_advice = "회복 지표상 큰 주의 신호 없음: 최근 7일 거리를 참고 목표로 삼되 당일 상태에 따라 조절."
+    adjusted_week_target = round(planned_week_km * volume_factor, 1)
+    remaining_km = max(0.0, round(adjusted_week_target - completed_week_km, 1))
+    future_rows = [row for row in weekly_rows if parse_date(row["date"]) and parse_date(row["date"]) > end_date]
+    # Never chase a missed mileage target; distribute only a conservative amount
+    # across remaining days and keep one long/quality session at most.
+    future_run_days = [row for row in future_rows if parse_date(row["date"]).weekday() not in (0, 4)]
+    if recovery["status"] in ("회복 저조", "회복 자료 부족"):
+        per_day_cap = 6.0
+    elif recovery["status"] == "회복 주의" or suppress_quality:
+        per_day_cap = 8.0
+    else:
+        per_day_cap = 12.0
+    safe_remaining_target = min(remaining_km, len(future_run_days) * per_day_cap)
+    if safe_remaining_target < remaining_km:
+        week_volume_advice += f" 남은 거리 목표는 안전 상한으로 {safe_remaining_target:.1f}km로 제한하며 부족분을 다음 주에 몰아서 보충하지 않습니다."
+    daily_caps = []
+    if future_run_days:
+        base_share = safe_remaining_target / len(future_run_days)
+        for row in future_rows:
+            day = parse_date(row["date"])
+            if day.weekday() in (0, 4):
+                cap = 0.0
+                instruction = "휴식 권장; 원하면 20–30분 회복 조깅"
+            else:
+                cap = round(min(per_day_cap, base_share), 1)
+                instruction = f"이지런 {cap:.1f}km 이내; 대화 가능한 강도"
+            if recovery["status"] in ("회복 저조", "회복 자료 부족"):
+                instruction = "휴식 또는 아주 편한 20–40분; 강도·장거리 금지"
+                cap = min(cap, 6.0)
+            elif recovery["status"] == "회복 주의" or suppress_quality:
+                instruction = "이지런만; 인터벌·템포·장거리 강훈련 제외"
+                cap = min(cap, 8.0)
+            daily_caps.append({
+                "date": row["date"], "original": row["planned"],
+                "adjusted": instruction, "km_cap": cap,
+                "reason": week_volume_advice
+            })
+
     race_plan["weekly_adaptation"] = {
         "week_start": week_start.isoformat(), "week_end": week_end.isoformat(),
-        "comparison": weekly_rows, "remaining_adjustments": remaining_adjustments,
+        "comparison": weekly_rows, "remaining_adjustments": daily_caps,
+        "volume": {
+            "recent_7d_reference_km": round1(planned_week_km),
+            "completed_this_week_km": round1(completed_week_km),
+            "recovery_adjusted_week_target_km": adjusted_week_target,
+            "theoretical_remaining_km": remaining_km,
+            "safe_remaining_km_cap": round1(safe_remaining_target),
+            "remaining_days": len(future_rows),
+            "remaining_run_days": len(future_run_days),
+            "per_day_cap_km": per_day_cap,
+            "factor": volume_factor,
+            "advice": week_volume_advice
+        },
         "adjustment_trigger": {
             "recovery_status": recovery["status"], "recovery_score": recovery["score"],
             "hard_sessions_last_4_days": len(hard_sessions), "recent_7d_km": round1(w7["distance_km"]),
             "quality_sessions_reduced": suppress_quality
         },
-        "note": "이번 주 실제 기록과 요일별 기본 계획을 비교하고, 오늘 회복/최근 강도세션 신호로 남은 날짜를 보수적으로 조정하는 규칙 기반 기능입니다. 누락된 러닝을 보충하려고 훈련을 몰아넣지 않습니다."
+        "note": "이번 주 실제 기록과 최근 7일 훈련량을 비교해 회복 상태에 따라 남은 주 목표량과 하루 상한을 재계산합니다. 누락된 훈련을 몰아서 보충하지 않는 보수적 규칙 기반 조정입니다."
     }
 
     report = {
@@ -524,9 +587,17 @@ def main():
             actual = f"{row['actual_km']:.1f} km" if row.get("actual_km") is not None else "기록 없음"
             names = ", ".join(row.get("actual_names", [])) or "활동 없음"
             md.append(f"  - {row['date']}: 계획 {row['planned']} / 실제 {actual} ({names}) / {row['status']}")
-        md += ["", "- 남은 날짜 조정:"]
+        volume = weekly_adapt.get("volume", {})
+        md += ["", "- 주간 거리 재계산:",
+               f"  - 최근 7일 기준 거리: {volume.get('recent_7d_reference_km', '자료 없음')} km",
+               f"  - 이번 주 실제 누적: {volume.get('completed_this_week_km', '자료 없음')} km",
+               f"  - 회복 반영 주간 목표: {volume.get('recovery_adjusted_week_target_km', '자료 없음')} km",
+               f"  - 계산상 남은 거리: {volume.get('theoretical_remaining_km', '자료 없음')} km",
+               f"  - 남은 기간 안전 상한: {volume.get('safe_remaining_km_cap', '자료 없음')} km / 하루 상한 {volume.get('per_day_cap_km', '자료 없음')} km",
+               f"  - 거리 조정 이유: {volume.get('advice', '')}",
+               "", "- 남은 날짜별 조정:"]
         for item in weekly_adapt.get("remaining_adjustments", []):
-            md.append(f"  - {item['date']}: 원래 {item['original']} → **{item['adjusted']}**")
+            md.append(f"  - {item['date']}: 원래 {item['original']} → **{item['adjusted']}** (최대 {item.get('km_cap', 0)} km)")
             md.append(f"    - 이유: {item['reason']}")
         trigger = weekly_adapt.get("adjustment_trigger", {})
         md += ["", f"- 조정 기준: 회복 {trigger.get('recovery_status')} (점수 {trigger.get('recovery_score')}), 최근 4일 강도 세션 {trigger.get('hard_sessions_last_4_days')}회, 최근 7일 {trigger.get('recent_7d_km')} km",
