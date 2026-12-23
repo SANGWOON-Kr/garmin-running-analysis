@@ -365,7 +365,74 @@ def main():
         "date": end_date.isoformat(), "planned": planned_today,
         "adjusted": adjusted_today, "reason": adjustment_reason,
         "recovery_status": recovery["status"],
-        "note": "요일과 회복/훈련부하 규칙을 이용한 권고입니다. 주간 계획 전체 자동 재배치는 아닙니다."
+        "note": "요일과 회복/훈련부하 규칙을 이용한 권고입니다."
+    }
+
+    # Weekly plan-versus-actual tracking and conservative adjustment of remaining days.
+    week_start = end_date - timedelta(days=end_date.weekday())
+    week_end = week_start + timedelta(days=6)
+    week_activities = [(ad, a) for ad, a in dated if week_start <= ad <= end_date]
+    actual_by_date = {}
+    for ad, a in week_activities:
+        actual_by_date.setdefault(ad.isoformat(), []).append(a)
+    planned_by_weekday = {
+        0: "휴식 또는 회복 조깅",
+        1: "역치/템포 훈련",
+        2: "이지런",
+        3: "짧은 인터벌/언덕 반복 (회복 양호 시)",
+        4: "휴식 또는 회복 조깅",
+        5: "대회 특화 중거리/장거리",
+        6: "이지런 또는 주간 장거리",
+    }
+    weekly_rows = []
+    for offset in range(7):
+        day = week_start + timedelta(days=offset)
+        planned = planned_by_weekday[day.weekday()]
+        day_acts = actual_by_date.get(day.isoformat(), [])
+        actual_km = sum(num(a.get("distance_km")) or 0 for a in day_acts)
+        actual_names = [str(a.get("name") or "러닝") for a in day_acts]
+        if day <= end_date:
+            status = "실제 훈련 있음" if actual_km > 0 else ("계획 휴식/미기록" if day.weekday() in (0, 4) else "훈련 미기록")
+        else:
+            status = "예정"
+        weekly_rows.append({
+            "date": day.isoformat(), "planned": planned,
+            "actual_km": round1(actual_km), "actual_names": actual_names,
+            "status": status
+        })
+
+    remaining_adjustments = []
+    suppress_quality = recovery["score"] >= 2 or len(hard_sessions) >= 2 or (load_high and hard_cluster)
+    for row in weekly_rows:
+        day = parse_date(row["date"])
+        if day is None or day <= end_date:
+            continue
+        original = row["planned"]
+        adjusted = original
+        reason = "현재 규칙상 별도 조정 신호 없음. 당일 회복 상태와 통증을 재확인."
+        if recovery["status"] in ("회복 저조", "회복 자료 부족"):
+            adjusted = "휴식 또는 20–40분 아주 편한 조깅; 강도/장거리 훈련 금지"
+            reason = "오늘 회복 저조/자료 부족 신호가 있어 남은 주 훈련을 보수적으로 조정."
+        elif recovery["status"] == "회복 주의" or suppress_quality:
+            if any(word in original for word in ("역치", "템포", "인터벌", "언덕", "장거리", "중거리")):
+                adjusted = "30–45분 이지런 또는 휴식; 강도/장거리 세션은 연기하거나 축소"
+                reason = "회복 주의 또는 최근 강도 세션 중복으로 품질 훈련·장거리를 낮춤."
+            else:
+                adjusted = "30–45분 편안한 이지런 또는 휴식"
+                reason = "회복 주의 신호로 시간과 강도를 낮춤."
+        remaining_adjustments.append({
+            "date": row["date"], "original": original, "adjusted": adjusted, "reason": reason
+        })
+
+    race_plan["weekly_adaptation"] = {
+        "week_start": week_start.isoformat(), "week_end": week_end.isoformat(),
+        "comparison": weekly_rows, "remaining_adjustments": remaining_adjustments,
+        "adjustment_trigger": {
+            "recovery_status": recovery["status"], "recovery_score": recovery["score"],
+            "hard_sessions_last_4_days": len(hard_sessions), "recent_7d_km": round1(w7["distance_km"]),
+            "quality_sessions_reduced": suppress_quality
+        },
+        "note": "이번 주 실제 기록과 요일별 기본 계획을 비교하고, 오늘 회복/최근 강도세션 신호로 남은 날짜를 보수적으로 조정하는 규칙 기반 기능입니다. 누락된 러닝을 보충하려고 훈련을 몰아넣지 않습니다."
     }
 
     report = {
@@ -448,6 +515,22 @@ def main():
             md += [f"- 참고: {wk['note']}", ""]
     else:
         md += [race_plan.get("message", "대회 계획 미설정"), "- data/race_goal.json에 대회 정보를 입력하면 계획을 생성합니다.", ""]
+    weekly_adapt = race_plan.get("weekly_adaptation", {})
+    if weekly_adapt:
+        md += ["", "## 이번 주 계획 대비 실제 훈련 및 남은 일정 조정",
+               f"- 주간 기간: {weekly_adapt.get('week_start')}~{weekly_adapt.get('week_end')}",
+               "- 실제 활동과 기본 계획 비교:"]
+        for row in weekly_adapt.get("comparison", []):
+            actual = f"{row['actual_km']:.1f} km" if row.get("actual_km") is not None else "기록 없음"
+            names = ", ".join(row.get("actual_names", [])) or "활동 없음"
+            md.append(f"  - {row['date']}: 계획 {row['planned']} / 실제 {actual} ({names}) / {row['status']}")
+        md += ["", "- 남은 날짜 조정:"]
+        for item in weekly_adapt.get("remaining_adjustments", []):
+            md.append(f"  - {item['date']}: 원래 {item['original']} → **{item['adjusted']}**")
+            md.append(f"    - 이유: {item['reason']}")
+        trigger = weekly_adapt.get("adjustment_trigger", {})
+        md += ["", f"- 조정 기준: 회복 {trigger.get('recovery_status')} (점수 {trigger.get('recovery_score')}), 최근 4일 강도 세션 {trigger.get('hard_sessions_last_4_days')}회, 최근 7일 {trigger.get('recent_7d_km')} km",
+               f"- 참고: {weekly_adapt.get('note', '')}", ""]
     md += ["## 체크리스트"]
     md.extend("- " + x for x in report["checks"])
     md += ["", "## 참고", report["notice"], ""]
