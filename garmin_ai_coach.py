@@ -161,69 +161,125 @@ def recovery_metrics(raw, end_date):
 
 
 def build_race_plan(config, end_date, fitness):
-    """Build a simple phased schedule from today to race day; deterministic rule-based."""
+    """Generate a phased, date-aware marathon plan; deterministic and offline."""
     race_date = parse_date(config.get("race_date"))
     if not race_date:
         return {"enabled": False, "message": "대회 날짜가 설정되지 않았습니다. data/race_goal.json을 만들어 입력하세요."}
     days_left = (race_date - end_date).days
     if days_left < 0:
         return {"enabled": False, "message": "대회 날짜가 분석 기준일보다 과거입니다."}
+
     distance = num(config.get("distance_km")) or 42.195
     goal_time = str(config.get("goal_time") or "").strip()
     race_name = config.get("race_name") or "목표 대회"
     race_type = str(config.get("race_type") or "").lower()
-    recent_week_km = fitness.get("week_km", 0)
-    target_week = min(max(recent_week_km, 35), 85) if recent_week_km else 45
-    weeks = max(1, (days_left + 6) // 7)
+    recent_week_km = num(fitness.get("week_km")) or 45.0
+    base_km = min(max(recent_week_km, 35.0), 80.0)
 
-    if distance >= 40:
-        key_sessions = ["마라톤 페이스 구간 포함 중거리/장거리", "역치 또는 템포 훈련", "이지런 + 짧은 스트라이드"]
-    elif distance >= 20:
-        key_sessions = ["템포/역치 훈련", "중장거리 이지런", "인터벌 또는 언덕 반복"]
-    elif distance >= 10:
-        key_sessions = ["인터벌/VO₂max", "템포 훈련", "이지런 + 스트라이드"]
-    else:
-        key_sessions = ["짧은 인터벌", "템포/역치", "이지런 + 스트라이드"]
+    # Convert a goal such as 3:25:00 to a pace reference. This is a target,
+    # not a claim that the athlete is currently ready to run that pace.
+    goal_pace = None
+    try:
+        parts = goal_time.split(":")
+        seconds = int(parts[0]) * 3600 + int(parts[1]) * 60 + (int(parts[2]) if len(parts) > 2 else 0)
+        if seconds > 0 and distance > 0:
+            pace_sec = seconds / distance
+            goal_pace = f"{int(pace_sec // 60)}:{int(round(pace_sec % 60)):02d}/km"
+    except (ValueError, IndexError):
+        pass
 
     schedule = []
-    for week in range(weeks):
-        week_start = end_date + timedelta(days=week * 7 + 1)
+    week_start = end_date + timedelta(days=1)
+    week_num = 0
+    peak_long = min(30, max(22, round(base_km * 0.36)))
+    long_progression = [18, 20, 22, 24, 26, 28, 30, 26, 30, 26, 22, 18]
+    while week_start <= race_date:
+        week_num += 1
         week_end = min(week_start + timedelta(days=6), race_date)
-        days_to_race_at_start = (race_date - week_start).days
-        if days_to_race_at_start <= 13:
+        days_to_race = (race_date - week_start).days
+
+        if days_to_race <= 6:
+            phase = "대회 주간 테이퍼"
+            factor = 0.58
+        elif days_to_race <= 20:
             phase = "테이퍼"
-            volume_factor = .65 if days_to_race_at_start > 6 else .40
-            workout = "짧은 마라톤/목표 페이스 감각 유지, 피로 누적 금지"
-        elif weeks <= 4 or days_to_race_at_start <= 27:
-            phase = "대회 특화"
-            volume_factor = .85
-            workout = key_sessions[0]
+            factor = 0.72 if days_to_race > 13 else 0.60
+        elif days_to_race <= 41:
+            phase = "마라톤 특화"
+            factor = 1.00
+        elif days_to_race <= 62:
+            phase = "빌드"
+            factor = 1.00
         else:
             phase = "기초·빌드"
-            volume_factor = 1.0
-            workout = key_sessions[1]
-        km_target = round(target_week * volume_factor, 1)
+            factor = 1.00
+
+        # Small gradual progression; never prescribe a mileage jump merely to
+        # meet a template. Recovery and actual recent mileage remain primary.
+        growth = min(0.04 * max(0, week_num - 1), 0.22)
+        target_km = round(min(base_km * (factor + growth), 75.0), 1)
+        long_km = long_progression[min(week_num - 1, len(long_progression) - 1)]
+        long_km = min(long_km, max(18, round(target_km * 0.42)))
+        if phase in ("테이퍼", "대회 주간 테이퍼"):
+            long_km = 0
+
+        if phase == "기초·빌드":
+            key_workout = "역치/템포 3×8분 또는 20–25분 지속주 (편안한 통제 강도)"
+            saturday = f"이지 장거리 {long_km}km; 마지막에 빠른 구간 넣지 않기"
+        elif phase == "빌드":
+            key_workout = "역치 4×8분 또는 2×15분; 워밍업·쿨다운 포함"
+            saturday = f"장거리 {long_km}km, 2주 중 1회만 후반 4–6km 마라톤 페이스 감각"
+        elif phase == "마라톤 특화":
+            key_workout = f"마라톤 페이스 구간 8–12km (목표 페이스 참고 {goal_pace or '현재 컨디션 기준'})"
+            saturday = f"장거리 {long_km}km; 회복 양호한 주에만 중간/후반 MP 6–10km"
+        elif phase == "테이퍼":
+            key_workout = "짧은 역치/MP 감각 5–8km; 피로 누적 금지"
+            saturday = "장거리 대신 60–75분 이지런 또는 휴식"
+        else:
+            key_workout = f"짧은 MP 감각 3×2km (목표 페이스 참고 {goal_pace or '현재 컨디션 기준'}), 전체는 가볍게"
+            saturday = "20–30분 아주 편한 조깅 또는 휴식; 다리 피로를 남기지 않기"
+
+        weekly_structure = [
+            "월: 휴식",
+            f"화: {key_workout} (회복 주의/저조 시 이지런으로 대체)",
+            "수: 45–60분 편안한 이지런",
+            "목: 40–55분 이지런 + 15–20초 스트라이드 4–6회 (통증 없고 회복 양호 시)",
+            "금: 휴식 또는 30분 회복 조깅",
+            f"토: {saturday}",
+            "일: 45–75분 이지런; 토요일 장거리 후 피로하면 휴식",
+        ]
+
+        # Race week is explicitly calendar-aware: no normal long run after race.
+        if phase == "대회 주간 테이퍼":
+            weekly_structure = [
+                "월: 휴식 또는 30분 회복 조깅",
+                "화: 35–45분 이지런 + MP 2×1km (다리 상쾌할 때만)",
+                "수: 30–40분 아주 편한 조깅",
+                "목: 25–35분 이지런 + 스트라이드 4회",
+                "금: 휴식",
+                "토: 15–20분 가벼운 조깅 또는 휴식",
+                f"일: 대회 당일 {distance:.3f}km — 목표 {goal_time or '완주/컨디션 기준'}; 레이스 외 장거리 훈련 없음",
+            ]
+            key_workout = "레이스 당일; 레이스 외 강도 훈련 없음"
+            saturday = "짧은 셰이크아웃 또는 휴식"
+
         schedule.append({
-            "week": week + 1, "start": week_start.isoformat(), "end": week_end.isoformat(),
-            "phase": phase, "target_km": km_target,
-            "key_workout": workout,
-            "weekly_structure": [
-                "월: 휴식 또는 30–45분 회복 조깅",
-                f"화: {key_sessions[1]} (워밍업·쿨다운 포함, 컨디션 나쁘면 이지런)",
-                "수: 45–60분 이지런",
-                "목: {0} (강도는 회복 상태에 따라 조절)".format(key_sessions[2] if len(key_sessions) > 2 else key_sessions[0]),
-                "금: 휴식 또는 30–40분 아주 편한 조깅",
-                f"토: {key_sessions[0]} (대회 특화/테이퍼 주에는 거리 축소)",
-                "일: 60–90분 이지런 또는 주간 장거리 세션; 피로 누적 시 단축/휴식",
-            ],
-            "note": "주간 목표 거리는 최근 실제 훈련량을 기준으로 한 참고치이며, 통증·피로가 있으면 계획보다 회복을 우선합니다."
+            "week": week_num, "start": week_start.isoformat(), "end": week_end.isoformat(),
+            "phase": phase, "target_km": target_km, "long_run_km": long_km,
+            "key_workout": key_workout, "weekly_structure": weekly_structure,
+            "note": ("대회 주간 목표 거리에는 레이스 거리 포함. 레이스 전 훈련량은 매우 낮게 유지."
+                    if phase == "대회 주간 테이퍼" else
+                    "목표 거리보다 회복과 통증 없는 지속성이 우선. 주간 목표는 상한/참고치이며 부족한 km를 억지로 채우지 않습니다.")
         })
+        week_start = week_end + timedelta(days=1)
+
     return {
         "enabled": True, "race_name": race_name, "race_date": race_date.isoformat(),
         "distance_km": distance, "race_type": race_type or None, "goal_time": goal_time or None,
-        "days_left": days_left, "weeks": weeks, "starting_weekly_km": round1(recent_week_km),
+        "goal_pace_reference": goal_pace, "days_left": days_left,
+        "weeks": len(schedule), "starting_weekly_km": round1(recent_week_km),
         "plan": schedule,
-        "notice": "무료 규칙 기반 초안입니다. 대회 코스/고도, 주간 가능 훈련일, 목표 페이스와 부상 이력까지 반영하는 전문적 AI 계획은 아닙니다. 회복과 통증에 따라 수정하세요."
+        "notice": "무료 오프라인 규칙 기반 단계별 계획 초안입니다. 주간 거리 증가를 자동 강제하지 않으며, 회복 경고·통증·수면 부족 시 강도/장거리 훈련을 쉬운 러닝 또는 휴식으로 대체하세요. 목표 페이스는 목표 기록에서 계산한 참고값이며 현재 능력 판정은 아닙니다."
     }
 
 
