@@ -390,10 +390,16 @@ def main():
         rationale = "강도 세션을 추가하기보다 편안한 유산소로 진행하고, 피로가 남으면 시간을 줄이거나 쉬세요."
 
     recovery = recovery_metrics(raw, end_date)
-    if recovery["score"] >= 4 or recovery["status"] == "회복 자료 부족":
-        recommendation = recovery["advice"]
-        intensity = "회복/낮음"
-        rationale = "회복 지표 반영: " + ("; ".join(recovery["flags"]) if recovery["flags"] else recovery["status"]) + ". " + recovery["advice"]
+    # v6 recovery-first override: low recovery score is a safety signal, not a cue
+    # to preserve the planned workout. Score >=3 or short sleep + unbalanced HRV
+    # suppresses intensity and long runs for the immediate recommendation.
+    recovery_first = (recovery["score"] >= 3 or recovery["status"] in ("회복 저조", "회복 자료 부족")
+                      or (recovery.get("sleep_hours") is not None and recovery["sleep_hours"] < 6
+                          and str(recovery.get("hrv_status") or "").upper() in ("UNBALANCED", "LOW", "POOR")))
+    if recovery_first:
+        recommendation = "완전 휴식 우선. 몸 상태가 괜찮아도 20–30분 아주 편한 회복 조깅까지만; 인터벌·템포·장거리 금지"
+        intensity = "회복/휴식"
+        rationale = "v6 회복 우선 규칙: 회복 점수/수면/HRV 경고로 훈련 자극보다 회복을 우선합니다. " + ("; ".join(recovery["flags"]) if recovery["flags"] else recovery["status"])
     elif recovery["score"] >= 2:
         recommendation = recovery["advice"]
         intensity = "낮음"
@@ -427,7 +433,10 @@ def main():
 
     adjusted_today = planned_today
     adjustment_reason = "회복 지표와 최근 훈련량에 따라 계획 세션을 확인하세요."
-    if recovery["status"] in ("회복 저조", "회복 자료 부족"):
+    if recovery_first:
+        adjusted_today = "완전 휴식 우선; 상태가 괜찮을 때만 20–30분 아주 편한 조깅. 강도·장거리 금지"
+        adjustment_reason = "v6 회복 우선 규칙: 회복 점수/수면/HRV 경고가 있어 예정 세션을 대체합니다. 주간 거리 보충 금지."
+    elif recovery["status"] in ("회복 저조", "회복 자료 부족"):
         adjusted_today = "휴식 또는 20–40분 아주 편한 회복 조깅; 강도 훈련 금지"
         adjustment_reason = recovery["status"] + " 상태이므로 예정된 강도/장거리 훈련을 낮춥니다."
     elif recovery["status"] == "회복 주의":
@@ -479,6 +488,7 @@ def main():
 
     remaining_adjustments = []
     suppress_quality = recovery["score"] >= 2 or len(hard_sessions) >= 2 or (load_high and hard_cluster)
+    recovery_first_week = recovery_first and (len(hard_sessions) >= 1 or load_high or recovery["score"] >= 4)
     for row in weekly_rows:
         day = parse_date(row["date"])
         if day is None or day <= end_date:
@@ -486,7 +496,10 @@ def main():
         original = row["planned"]
         adjusted = original
         reason = "현재 규칙상 별도 조정 신호 없음. 당일 회복 상태와 통증을 재확인."
-        if recovery["status"] in ("회복 저조", "회복 자료 부족"):
+        if recovery_first_week:
+            adjusted = "휴식 우선; 상태가 괜찮을 때만 20–30분 아주 편한 조깅. 강도/장거리 금지"
+            reason = "v6 회복 우선 규칙과 최근 고부하/강도 세션을 반영. 주간 거리 채우기 금지."
+        elif recovery["status"] in ("회복 저조", "회복 자료 부족"):
             adjusted = "휴식 또는 20–40분 아주 편한 조깅; 강도/장거리 훈련 금지"
             reason = "오늘 회복 저조/자료 부족 신호가 있어 남은 주 훈련을 보수적으로 조정."
         elif recovery["status"] == "회복 주의" or suppress_quality:
@@ -529,6 +542,11 @@ def main():
     else:
         per_day_cap = 12.0
     safe_remaining_target = min(remaining_km, len(future_run_days) * per_day_cap)
+    # Weekly distance is a ceiling/reference, never a quota. With poor recovery
+    # after a hard session or high load, do not recommend any mileage catch-up.
+    if recovery_first_week:
+        safe_remaining_target = 0.0
+        week_volume_advice += " 회복 우선 경고: 남은 주간 거리 목표를 0km로 설정(추가 러닝/거리 보충 불필요)."
     if safe_remaining_target < remaining_km:
         week_volume_advice += f" 남은 거리 목표는 안전 상한으로 {safe_remaining_target:.1f}km로 제한하며 부족분을 다음 주에 몰아서 보충하지 않습니다."
     daily_caps = []
@@ -542,7 +560,10 @@ def main():
             else:
                 cap = round(min(per_day_cap, base_share), 1)
                 instruction = f"이지런 {cap:.1f}km 이내; 대화 가능한 강도"
-            if recovery["status"] in ("회복 저조", "회복 자료 부족"):
+            if recovery_first_week:
+                instruction = "휴식 우선; 필요 시 20–30분 아주 편한 조깅만. 거리 채우기 금지"
+                cap = 0.0
+            elif recovery["status"] in ("회복 저조", "회복 자료 부족"):
                 instruction = "휴식 또는 아주 편한 20–40분; 강도·장거리 금지"
                 cap = min(cap, 6.0)
             elif recovery["status"] == "회복 주의" or suppress_quality:
@@ -567,6 +588,8 @@ def main():
             "remaining_run_days": len(future_run_days),
             "per_day_cap_km": per_day_cap,
             "factor": volume_factor,
+            "weekly_target_is_ceiling_not_quota": True,
+            "recovery_first_zero_remaining": recovery_first_week,
             "advice": week_volume_advice
         },
         "adjustment_trigger": {
@@ -580,7 +603,9 @@ def main():
 
     report = {
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "mode": "free_rules_based_garmin_recovery_racecoach_v3",
+        "mode": "free_rules_based_garmin_recovery_first_racecoach_v6",
+        "coaching_version": "v6_recovery_first",
+        "recovery_first_override": recovery_first,
         "period_end": end_date.isoformat(),
         "windows": {"7_days": w7, "14_days": w14, "30_days": w30},
         "load_trend": {
@@ -629,6 +654,7 @@ def main():
         f"- 최근 7일: {w7['distance_km']:.1f} km / 비교 비율: {load_ratio:.2f}" if load_ratio is not None else f"- 최근 7일: {w7['distance_km']:.1f} km / 비교 비율 자료 부족",
         f"- 추세 판정: {load_trend}",
         "- 최근 거리 급증 시 회복 상태와 관계없이 다음 주 거리/강도 증가를 보수적으로 제한합니다.",
+        "- v6: 주간 목표는 상한/참고치이며 의무량이 아닙니다. 회복 경고 시 부족한 거리를 채우지 않습니다.",
         "",
         "## 최근 러닝",
         f"- {latest.get('date','자료 없음')} {latest.get('name','')}",
