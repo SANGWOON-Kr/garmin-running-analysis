@@ -1,12 +1,21 @@
 #!/usr/bin/env python3
-"""Free, data-structure-aware Garmin running coach. No external AI/API calls."""
-import argparse, json
+"""Free Garmin running coach: training-load + recovery + race-plan engine.
+No external AI/API calls. Reads Garmin analysis JSON and optional raw Garmin JSON.
+"""
+import argparse
+import json
+import re
 from pathlib import Path
 from datetime import date, datetime, timedelta
 
+
 def read_json(path):
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
 
 def num(v):
     try:
@@ -14,26 +23,232 @@ def num(v):
     except (TypeError, ValueError):
         return None
 
+
 def round1(v):
     return None if v is None else round(v, 1)
+
+
+def first_num(obj, *keys):
+    for key in keys:
+        value = num(obj.get(key)) if isinstance(obj, dict) else None
+        if value is not None:
+            return value
+    return None
+
+
+def parse_date(value):
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except Exception:
+        return None
+
+
+def seconds_to_hours(v):
+    n = num(v)
+    if n is None:
+        return None
+    # Garmin sleep values are usually seconds; accept hours if clearly small.
+    return n / 3600 if n > 24 else n
+
+
+def latest_dated(rows, date_key="calendarDate", end_date=None):
+    valid = []
+    for row in rows if isinstance(rows, list) else []:
+        d = parse_date(row.get(date_key) or row.get("date"))
+        if d and (end_date is None or d <= end_date):
+            valid.append((d, row))
+    valid.sort(key=lambda x: x[0])
+    return valid[-1][1] if valid else {}
+
+
+def flatten_records(raw, key):
+    value = raw.get(key, []) if isinstance(raw, dict) else []
+    if isinstance(value, dict):
+        for candidate in ("dailySummaries", "summaries", "records", key):
+            if isinstance(value.get(candidate), list):
+                return value[candidate]
+        return [value]
+    return value if isinstance(value, list) else []
+
+
+def recovery_metrics(raw, end_date):
+    sleep_rows = flatten_records(raw, "sleep")
+    hrv_obj = raw.get("hrv", {}) if isinstance(raw, dict) else {}
+    hrv_rows = hrv_obj.get("hrvSummaries", []) if isinstance(hrv_obj, dict) else []
+    if not hrv_rows:
+        hrv_rows = flatten_records(raw, "hrv")
+    bb_rows = flatten_records(raw, "body_battery")
+
+    sleep = latest_dated(sleep_rows, "calendarDate", end_date)
+    hrv = latest_dated(hrv_rows, "calendarDate", end_date)
+    bb = latest_dated(bb_rows, "date", end_date)
+
+    sleep_score = None
+    scores = sleep.get("sleepScores", {})
+    if isinstance(scores, dict):
+        overall = scores.get("overall", {})
+        if isinstance(overall, dict):
+            sleep_score = first_num(overall, "value", "score")
+    sleep_score = sleep_score or first_num(sleep, "sleepScore", "sleep_score")
+    sleep_hours = seconds_to_hours(first_num(sleep, "sleepTimeSeconds", "sleepDurationSeconds", "durationSeconds"))
+    sleep_need = seconds_to_hours(first_num(sleep, "sleepNeedSeconds", "sleepNeed"))
+    last_hrv = first_num(hrv, "lastNightAvg", "lastNightAverage", "hrv")
+    weekly_hrv = first_num(hrv, "weeklyAvg", "weeklyAverage")
+    baseline = hrv.get("baseline", {}) if isinstance(hrv, dict) else {}
+    baseline_low = first_num(baseline, "balancedLow", "lowUpper")
+    baseline_high = first_num(baseline, "balancedUpper")
+    hrv_status = str(hrv.get("status") or "").upper()
+
+    bb_values = bb.get("bodyBatteryValuesArray", []) if isinstance(bb, dict) else []
+    bb_latest = None
+    if isinstance(bb_values, list):
+        for item in reversed(bb_values):
+            if isinstance(item, (list, tuple)) and len(item) >= 2:
+                bb_latest = num(item[-1])
+                if bb_latest is not None:
+                    break
+            elif isinstance(item, dict):
+                bb_latest = first_num(item, "value", "bodyBattery")
+                if bb_latest is not None:
+                    break
+    bb_latest = bb_latest or first_num(bb, "charged", "bodyBattery", "latestValue")
+    bb_charged = first_num(bb, "charged")
+    bb_drained = first_num(bb, "drained")
+
+    flags, points = [], 0
+    if sleep_hours is not None:
+        if sleep_hours < 6:
+            points += 2; flags.append(f"수면 {sleep_hours:.1f}시간으로 짧음")
+        elif sleep_hours < 7:
+            points += 1; flags.append(f"수면 {sleep_hours:.1f}시간")
+    if sleep_score is not None:
+        if sleep_score < 60:
+            points += 2; flags.append(f"수면 점수 낮음({sleep_score:.0f})")
+        elif sleep_score < 70:
+            points += 1; flags.append(f"수면 점수 보통 이하({sleep_score:.0f})")
+    if last_hrv is not None and weekly_hrv is not None:
+        if last_hrv < weekly_hrv * .90:
+            points += 2; flags.append(f"야간 HRV가 주간 평균보다 낮음({last_hrv:.0f}/{weekly_hrv:.0f})")
+        elif last_hrv < weekly_hrv * .97:
+            points += 1; flags.append("야간 HRV가 주간 평균보다 약간 낮음")
+    if hrv_status in ("UNBALANCED", "LOW", "POOR"):
+        points += 1; flags.append(f"Garmin HRV 상태: {hrv_status}")
+    if bb_latest is not None:
+        if bb_latest < 25:
+            points += 2; flags.append(f"Body Battery 낮음({bb_latest:.0f})")
+        elif bb_latest < 40:
+            points += 1; flags.append(f"Body Battery 낮은 편({bb_latest:.0f})")
+
+    if points >= 4:
+        status = "회복 저조"
+        advice = "휴식 또는 20–40분 아주 편한 회복 조깅. 인터벌·템포·장거리 강훈련은 보류."
+    elif points >= 2:
+        status = "회복 주의"
+        advice = "이지런 30–45분 또는 휴식. 계획된 강도 훈련은 쉬운 유산소로 대체하는 편이 안전."
+    else:
+        status = "회복 양호/자료 제한"
+        advice = "기본 계획을 진행할 수 있지만 몸의 피로와 통증을 우선 확인. 지표가 없으면 회복 양호로 단정하지 않음."
+    if not any(x is not None for x in (sleep_hours, sleep_score, last_hrv, bb_latest)):
+        status = "회복 자료 부족"
+        advice = "수면·HRV·Body Battery 자료가 확인되지 않음. 오늘은 체감 피로를 기준으로 쉬운 훈련만 선택."
+    return {
+        "status": status, "score": points, "flags": flags, "advice": advice,
+        "sleep_hours": round1(sleep_hours), "sleep_score": round1(sleep_score),
+        "hrv_last_night": round1(last_hrv), "hrv_weekly_avg": round1(weekly_hrv),
+        "hrv_status": hrv_status or None, "body_battery_latest": round1(bb_latest),
+        "body_battery_charged": round1(bb_charged), "body_battery_drained": round1(bb_drained),
+    }
+
+
+def build_race_plan(config, end_date, fitness):
+    """Build a simple phased schedule from today to race day; deterministic rule-based."""
+    race_date = parse_date(config.get("race_date"))
+    if not race_date:
+        return {"enabled": False, "message": "대회 날짜가 설정되지 않았습니다. data/race_goal.json을 만들어 입력하세요."}
+    days_left = (race_date - end_date).days
+    if days_left < 0:
+        return {"enabled": False, "message": "대회 날짜가 분석 기준일보다 과거입니다."}
+    distance = num(config.get("distance_km")) or 42.195
+    goal_time = str(config.get("goal_time") or "").strip()
+    race_name = config.get("race_name") or "목표 대회"
+    race_type = str(config.get("race_type") or "").lower()
+    recent_week_km = fitness.get("week_km", 0)
+    target_week = min(max(recent_week_km, 35), 85) if recent_week_km else 45
+    weeks = max(1, (days_left + 6) // 7)
+
+    if distance >= 40:
+        key_sessions = ["마라톤 페이스 구간 포함 중거리/장거리", "역치 또는 템포 훈련", "이지런 + 짧은 스트라이드"]
+    elif distance >= 20:
+        key_sessions = ["템포/역치 훈련", "중장거리 이지런", "인터벌 또는 언덕 반복"]
+    elif distance >= 10:
+        key_sessions = ["인터벌/VO₂max", "템포 훈련", "이지런 + 스트라이드"]
+    else:
+        key_sessions = ["짧은 인터벌", "템포/역치", "이지런 + 스트라이드"]
+
+    schedule = []
+    for week in range(weeks):
+        week_start = end_date + timedelta(days=week * 7 + 1)
+        week_end = min(week_start + timedelta(days=6), race_date)
+        days_to_race_at_start = (race_date - week_start).days
+        if days_to_race_at_start <= 13:
+            phase = "테이퍼"
+            volume_factor = .65 if days_to_race_at_start > 6 else .40
+            workout = "짧은 마라톤/목표 페이스 감각 유지, 피로 누적 금지"
+        elif weeks <= 4 or days_to_race_at_start <= 27:
+            phase = "대회 특화"
+            volume_factor = .85
+            workout = key_sessions[0]
+        else:
+            phase = "기초·빌드"
+            volume_factor = 1.0
+            workout = key_sessions[1]
+        km_target = round(target_week * volume_factor, 1)
+        schedule.append({
+            "week": week + 1, "start": week_start.isoformat(), "end": week_end.isoformat(),
+            "phase": phase, "target_km": km_target,
+            "key_workout": workout,
+            "weekly_structure": [
+                "월: 휴식 또는 30–45분 회복 조깅",
+                f"화: {key_sessions[1]} (워밍업·쿨다운 포함, 컨디션 나쁘면 이지런)",
+                "수: 45–60분 이지런",
+                "목: {0} (강도는 회복 상태에 따라 조절)".format(key_sessions[2] if len(key_sessions) > 2 else key_sessions[0]),
+                "금: 휴식 또는 30–40분 아주 편한 조깅",
+                f"토: {key_sessions[0]} (대회 특화/테이퍼 주에는 거리 축소)",
+                "일: 60–90분 이지런 또는 주간 장거리 세션; 피로 누적 시 단축/휴식",
+            ],
+            "note": "주간 목표 거리는 최근 실제 훈련량을 기준으로 한 참고치이며, 통증·피로가 있으면 계획보다 회복을 우선합니다."
+        })
+    return {
+        "enabled": True, "race_name": race_name, "race_date": race_date.isoformat(),
+        "distance_km": distance, "race_type": race_type or None, "goal_time": goal_time or None,
+        "days_left": days_left, "weeks": weeks, "starting_weekly_km": round1(recent_week_km),
+        "plan": schedule,
+        "notice": "무료 규칙 기반 초안입니다. 대회 코스/고도, 주간 가능 훈련일, 목표 페이스와 부상 이력까지 반영하는 전문적 AI 계획은 아닙니다. 회복과 통증에 따라 수정하세요."
+    }
+
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("input", help="garmin_analysis.json")
+    ap.add_argument("--raw", default="data/garmin_latest.json", help="raw Garmin JSON containing sleep/HRV/Body Battery")
+    ap.add_argument("--race-config", default="data/race_goal.json", help="optional race goal configuration")
     ap.add_argument("--out", default="data/coach/latest")
     args = ap.parse_args()
     data = read_json(args.input)
+    raw = read_json(args.raw)
 
     activities = data.get("activities", [])
     daily = data.get("daily_totals", [])
     vo2_series = data.get("vo2max_series", [])
     end_date = date.fromisoformat(data.get("source_period", {}).get("end") or
-                                  max([x.get("date","") for x in daily] or [date.today().isoformat()]))
+                                  max([x.get("date", "") for x in daily] or [date.today().isoformat()]))
     start7, start14, start30 = end_date-timedelta(days=6), end_date-timedelta(days=13), end_date-timedelta(days=29)
 
     def in_range(row, start):
-        try: return start <= date.fromisoformat(row["date"]) <= end_date
-        except Exception: return False
+        try:
+            return start <= date.fromisoformat(row["date"]) <= end_date
+        except Exception:
+            return False
 
     def window(start):
         rows = [r for r in daily if in_range(r, start)]
@@ -47,29 +262,25 @@ def main():
 
     dated = []
     for a in activities:
-        try:
-            ad = date.fromisoformat(a.get("date", ""))
-            if ad <= end_date: dated.append((ad, a))
-        except Exception: pass
+        ad = parse_date(a.get("date", ""))
+        if ad and ad <= end_date:
+            dated.append((ad, a))
     dated.sort(key=lambda x: x[0])
     recent = [a for ad, a in dated if ad >= start7]
     latest_day = [a for ad, a in dated if ad == end_date]
     latest = latest_day[-1] if latest_day else (dated[-1][1] if dated else {})
 
-    # VO2 trend: compare earliest and latest valid precise readings in the last 30 days.
     vrows = []
     for v in vo2_series:
-        try:
-            vd = date.fromisoformat(v.get("date", ""))
-            vv = num(v.get("vo2max_precise"))
-            if start30 <= vd <= end_date and vv is not None: vrows.append((vd, vv))
-        except Exception: pass
+        vd = parse_date(v.get("date", ""))
+        vv = num(v.get("vo2max_precise"))
+        if vd and start30 <= vd <= end_date and vv is not None:
+            vrows.append((vd, vv))
     vrows.sort()
     vo2_start = vrows[0][1] if vrows else None
     vo2_latest = vrows[-1][1] if vrows else num(data.get("vo2max_latest", {}).get("vo2max_precise"))
     vo2_change = (vo2_latest-vo2_start) if vo2_latest is not None and vo2_start is not None else None
 
-    # Classify hard sessions using Garmin's Training Effect label or recorded activity name.
     hard_words = ("VO2MAX", "LACTATE_THRESHOLD", "TEMPO", "THRESHOLD", "인터벌", "LT ", "빌덥")
     hard_sessions = []
     for ad, a in dated:
@@ -86,9 +297,6 @@ def main():
     last_pace = num(latest.get("pace_min_km"))
     last_label = str(latest.get("te_label") or "")
     note = str(latest.get("description") or "")
-
-    # Conservative decision tree. High recent volume + clustered hard sessions + user-reported fatigue
-    # are considered together; never prescribe a hard workout on this sparse-data rules engine.
     fatigue_note = any(s in note.lower() for s in ("피곤", "퍼졌다", "힘들", "심박수 폭발", "통증", "아프"))
     load_high = w7["distance_km"] >= 60 or w7["load"] >= 600
     hard_cluster = len(hard_sessions) >= 2
@@ -105,14 +313,28 @@ def main():
         intensity = "낮음"
         rationale = "강도 세션을 추가하기보다 편안한 유산소로 진행하고, 피로가 남으면 시간을 줄이거나 쉬세요."
 
-    if vo2_change is not None:
-        vo2_comment = f"최근 30일 기록상 VO₂max {vo2_start:.1f} → {vo2_latest:.1f} ({vo2_change:+.1f}). Garmin 추정치는 일시적 컨디션·심박 측정·환경 영향을 받을 수 있어 단독으로 체력 저하를 확정하지 않습니다."
-    else:
-        vo2_comment = "VO₂max 추세 자료가 부족해 변화량을 계산하지 못했습니다."
+    recovery = recovery_metrics(raw, end_date)
+    if recovery["score"] >= 4 or recovery["status"] == "회복 자료 부족":
+        recommendation = recovery["advice"]
+        intensity = "회복/낮음"
+        rationale = "회복 지표 반영: " + ("; ".join(recovery["flags"]) if recovery["flags"] else recovery["status"]) + ". " + recovery["advice"]
+    elif recovery["score"] >= 2:
+        recommendation = recovery["advice"]
+        intensity = "낮음"
+        rationale = "회복 지표에서 주의 신호가 확인되어 강도 훈련을 낮춥니다: " + "; ".join(recovery["flags"]) + ". " + recovery["advice"]
+
+    vo2_comment = (f"최근 30일 기록상 VO₂max {vo2_start:.1f} → {vo2_latest:.1f} ({vo2_change:+.1f}). "
+                   "Garmin 추정치는 일시적 컨디션·심박 측정·환경 영향을 받을 수 있어 단독으로 체력 저하를 확정하지 않습니다."
+                   if vo2_change is not None else "VO₂max 추세 자료가 부족해 변화량을 계산하지 못했습니다.")
+
+    fitness = {"week_km": w7["distance_km"], "week_load": w7["load"], "latest_pace": last_pace,
+               "latest_hr": last_hr, "vo2max": vo2_latest}
+    race_config = read_json(args.race_config)
+    race_plan = build_race_plan(race_config, end_date, fitness)
 
     report = {
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "mode": "free_rules_based_garmin_schema_v2",
+        "mode": "free_rules_based_garmin_recovery_racecoach_v3",
         "period_end": end_date.isoformat(),
         "windows": {"7_days": w7, "14_days": w14, "30_days": w30},
         "latest_activity": {
@@ -123,8 +345,10 @@ def main():
             "description": note
         },
         "vo2max": {"start_30d": round1(vo2_start), "latest": round1(vo2_latest), "change_30d": round1(vo2_change)},
+        "recovery": recovery,
         "hard_sessions_last_4_days": hard_sessions,
         "next_workout": {"recommendation": recommendation, "intensity": intensity, "reason": rationale},
+        "race_plan": race_plan,
         "checks": [
             "아침에 다리 통증·피로·수면 상태를 확인하고 하나라도 뚜렷하게 나쁘면 휴식",
             "회복 조깅은 대화 가능한 강도. 목표 페이스를 맞추려고 심박을 억지로 끌어올리지 않기",
@@ -134,7 +358,8 @@ def main():
         "notice": "무료 규칙 기반 분석이며 생성형 AI나 의료 진단이 아닙니다. Garmin 지표와 훈련 기록을 바탕으로 보수적인 운동 권고를 제공합니다."
     }
 
-    def km(v): return f"{v:.2f} km"
+    def km(v):
+        return f"{v:.2f} km"
     md = [
         "# Garmin 무료 러닝 코칭 리포트",
         f"- 분석 기준일: {end_date.isoformat()}",
@@ -154,20 +379,42 @@ def main():
         "## VO₂max 추세",
         f"- {vo2_comment}",
         "",
+        "## 회복 상태 (수면·HRV·Body Battery)",
+        f"- 상태: {recovery['status']} / 규칙 점수 {recovery['score']}",
+        f"- 수면: {recovery['sleep_hours'] if recovery['sleep_hours'] is not None else '자료 없음'}시간, 점수 {recovery['sleep_score'] if recovery['sleep_score'] is not None else '자료 없음'}",
+        f"- HRV: 야간 {recovery['hrv_last_night'] if recovery['hrv_last_night'] is not None else '자료 없음'}, 주간 평균 {recovery['hrv_weekly_avg'] if recovery['hrv_weekly_avg'] is not None else '자료 없음'}, 상태 {recovery['hrv_status'] or '자료 없음'}",
+        f"- Body Battery: {recovery['body_battery_latest'] if recovery['body_battery_latest'] is not None else '자료 없음'}",
+        "- 신호: " + ("; ".join(recovery["flags"]) if recovery["flags"] else "뚜렷한 경고 신호 없음 또는 자료 제한"),
+        f"- 권고: {recovery['advice']}",
+        "",
         "## 최근 4일 강도 세션 감지",
     ]
     if hard_sessions:
         md.extend([f"- {s['date']}: {s['name']} ({s['label'] or '강도 추정'}, 부하 {s['load'] if s['load'] is not None else '자료 없음'})" for s in hard_sessions])
     else:
         md.append("- 강도 세션으로 분류된 기록 없음")
-    md += ["", "## 다음 훈련 권고", f"**{recommendation}** (강도: {intensity})", "", rationale, "", "## 체크리스트"]
+    md += ["", "## 다음 훈련 권고", f"**{recommendation}** (강도: {intensity})", "", rationale, "", "## 대회 훈련 계획"]
+    if race_plan.get("enabled"):
+        md += [f"- 대회: {race_plan['race_name']} / {race_plan['race_date']} / {race_plan['distance_km']} km / 목표 {race_plan['goal_time'] or '미입력'}",
+               f"- 남은 기간: {race_plan['days_left']}일 / 계획 주수: {race_plan['weeks']}",
+               "- " + race_plan["notice"], ""]
+        for wk in race_plan["plan"]:
+            md += [f"### {wk['week']}주차 ({wk['start']}~{wk['end']}) - {wk['phase']}",
+                   f"- 주간 목표: {wk['target_km']} km",
+                   f"- 핵심 훈련: {wk['key_workout']}"] + ["- " + x for x in wk["weekly_structure"]]
+            md += [f"- 참고: {wk['note']}", ""]
+    else:
+        md += [race_plan.get("message", "대회 계획 미설정"), "- data/race_goal.json에 대회 정보를 입력하면 계획을 생성합니다.", ""]
+    md += ["## 체크리스트"]
     md.extend("- " + x for x in report["checks"])
     md += ["", "## 참고", report["notice"], ""]
-    out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
     (out/"coach_report.md").write_text("\n".join(md), encoding="utf-8")
     (out/"coach_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Report created: {out/'coach_report.md'}")
     print(f"JSON created: {out/'coach_report.json'}")
+
 
 if __name__ == "__main__":
     main()
