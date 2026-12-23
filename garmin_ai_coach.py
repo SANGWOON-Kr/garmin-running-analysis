@@ -495,6 +495,45 @@ def main():
                 "adjusted_long_run_km": new_long, "intensity_suppressed": plan_factor < 1.0}
             next_week_adaptation = upcoming["recovery_adjustment"]
 
+    # v8: after a recovery-adjusted week, do not jump straight back to the
+    # unmodified plan. Cap the following week against the recovery-week target.
+    recovery_return_adjustment = None
+    if race_plan.get("enabled") and race_plan.get("plan") and next_week_adaptation:
+        plan_items = race_plan["plan"]
+        current_idx = next((i for i, wk in enumerate(plan_items)
+                           if wk.get("recovery_adjustment") == next_week_adaptation), -1)
+        if current_idx >= 0 and current_idx + 1 < len(plan_items):
+            recovery_week = plan_items[current_idx]
+            return_week = plan_items[current_idx + 1]
+            recovery_target = num(recovery_week.get("target_km")) or 0.0
+            original_return_target = num(return_week.get("target_km")) or 0.0
+            return_cap = min(recovery_target * 1.15,
+                             (num(w7.get("distance_km")) or recovery_target) * 1.10)
+            adjusted_return = round(min(original_return_target, return_cap), 1)
+            original_return_long = num(return_week.get("long_run_km")) or 0.0
+            long_cap = min(original_return_long,
+                           max(0.0, (num(recovery_week.get("long_run_km")) or 0.0) + 2.0),
+                           max(0.0, adjusted_return * 0.35))
+            if adjusted_return < original_return_target:
+                return_week["original_target_km"] = original_return_target
+                return_week["target_km"] = adjusted_return
+                return_week["original_long_run_km"] = original_return_long
+                return_week["long_run_km"] = round(long_cap, 1)
+                return_week["key_workout"] = "회복 후 복귀 주간: 첫 강도 세션은 컨디션 양호할 때만 짧게; 거리·장거리 점진 복귀"
+                return_week["weekly_structure"] = [
+                    "월: 휴식", "화: 35–45분 편안한 이지런; 회복 양호 시 짧은 스트라이드만",
+                    "수: 40–50분 이지런", "목: 30–45분 이지런 또는 휴식",
+                    "금: 휴식", f"토: 편안한 장거리 최대 {round(long_cap,1)}km; MP/후반 가속 금지",
+                    "일: 30–45분 이지런 또는 휴식; 토요일 피로 시 휴식"
+                ]
+                return_week["recovery_return_adjustment"] = {
+                    "applied": True, "original_target_km": original_return_target,
+                    "adjusted_target_km": adjusted_return, "weekly_cap_km": round(return_cap,1),
+                    "original_long_run_km": original_return_long, "adjusted_long_run_km": round(long_cap,1),
+                    "reason": "회복 주간 직후 원래 계획으로 급증하지 않도록 회복 주간 목표에서 최대 15% 증가, 최근 7일 거리의 110% 이내로 제한."
+                }
+                recovery_return_adjustment = return_week["recovery_return_adjustment"]
+
     # Map weekday to a simple planned session and adjust using recovery.
     weekday = end_date.weekday()  # Monday=0
     if weekday == 0:
@@ -550,6 +589,20 @@ def main():
         5: "대회 특화 중거리/장거리",
         6: "이지런 또는 주간 장거리",
     }
+    def classify_actual_workout(names):
+        text = " ".join(str(x).lower() for x in names)
+        if any(x in text for x in ("mp", "마라톤 페이스", "목표 페이스")) and any(x in text for x in ("존2", "z2", "110분", "분")):
+            return "장시간 Z2 + MP 혼합 훈련"
+        if any(x in text for x in ("인터벌", "× 16", "×16", "vo2", "300m", "400m", "800m")):
+            return "인터벌/VO₂max"
+        if any(x in text for x in ("존2", "z2", "이지", "회복")):
+            return "이지런/유산소"
+        if any(x in text for x in ("템포", "역치", "threshold")):
+            return "템포/역치"
+        if any(x in text for x in ("장거리", "long run", "lsd")):
+            return "장거리"
+        return "기록명 기반 분류 불확실"
+
     weekly_rows = []
     for offset in range(7):
         day = week_start + timedelta(days=offset)
@@ -564,7 +617,7 @@ def main():
         weekly_rows.append({
             "date": day.isoformat(), "planned": planned,
             "actual_km": round1(actual_km), "actual_names": actual_names,
-            "status": status
+            "actual_workout_type": classify_actual_workout(actual_names), "status": status
         })
 
     remaining_adjustments = []
@@ -693,9 +746,10 @@ def main():
 
     report = {
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "mode": "free_rules_based_garmin_recovery_first_racecoach_v7",
-        "coaching_version": "v7_recovery_adaptive_week_and_daily_aggregation",
+        "mode": "free_rules_based_garmin_recovery_first_racecoach_v8",
+        "coaching_version": "v8_recovery_return_and_actual_workout_classification",
         "recovery_first_override": recovery_first,
+        "recovery_return_adjustment": recovery_return_adjustment,
         "period_end": end_date.isoformat(),
         "windows": {"7_days": w7, "14_days": w14, "30_days": w30},
         "load_trend": {
@@ -800,6 +854,13 @@ def main():
                f"- 장거리: {next_adjust.get('original_long_run_km')} km → **{next_adjust.get('adjusted_long_run_km')} km**",
                f"- 강도 훈련 억제: {'예' if next_adjust.get('intensity_suppressed') else '아니오'}",
                f"- 이유: {next_adjust.get('reason')}", "- 아래 대회 계획의 첫 주 일정은 이 회복 조정이 반영된 버전입니다.", ""]
+    if recovery_return_adjustment:
+        md += ["", "## 회복 주간 이후 점진적 복귀 조정 (v8)",
+               f"- 원래 복귀 주간 목표: {recovery_return_adjustment.get('original_target_km')} km",
+               f"- 조정 후 목표: **{recovery_return_adjustment.get('adjusted_target_km')} km**",
+               f"- 주간 거리 상한: {recovery_return_adjustment.get('weekly_cap_km')} km",
+               f"- 장거리: {recovery_return_adjustment.get('original_long_run_km')} km → {recovery_return_adjustment.get('adjusted_long_run_km')} km",
+               f"- 이유: {recovery_return_adjustment.get('reason')}", ""]
     weekly_adapt = race_plan.get("weekly_adaptation", {})
     if weekly_adapt:
         md += ["", "## 이번 주 계획 대비 실제 훈련 및 남은 일정 조정",
@@ -808,7 +869,7 @@ def main():
         for row in weekly_adapt.get("comparison", []):
             actual = f"{row['actual_km']:.1f} km" if row.get("actual_km") is not None else "기록 없음"
             names = ", ".join(row.get("actual_names", [])) or "활동 없음"
-            md.append(f"  - {row['date']}: 계획 {row['planned']} / 실제 {actual} ({names}) / {row['status']}")
+            md.append(f"  - {row['date']}: 계획 {row['planned']} / 실제 {actual} / 유형 {row.get('actual_workout_type', '자료 없음')} ({names}) / {row['status']}")
         volume = weekly_adapt.get("volume", {})
         md += ["", "- 주간 거리 재계산:",
                f"  - 최근 7일 기준 거리: {volume.get('recent_7d_reference_km', '자료 없음')} km",
