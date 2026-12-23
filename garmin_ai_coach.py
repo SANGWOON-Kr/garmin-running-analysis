@@ -332,6 +332,42 @@ def main():
     race_config = read_json(args.race_config)
     race_plan = build_race_plan(race_config, end_date, fitness)
 
+    # Map weekday to a simple planned session and adjust using recovery.
+    weekday = end_date.weekday()  # Monday=0
+    if weekday == 0:
+        planned_today = "휴식 또는 30–45분 회복 조깅"
+    elif weekday == 1:
+        planned_today = "역치/템포 훈련 (워밍업·쿨다운 포함)"
+    elif weekday == 2:
+        planned_today = "45–60분 이지런"
+    elif weekday == 3:
+        planned_today = "짧은 인터벌 또는 언덕 반복 (회복 양호 시에만)"
+    elif weekday == 4:
+        planned_today = "휴식 또는 30–40분 회복 조깅"
+    elif weekday == 5:
+        planned_today = "대회 특화 중거리/장거리 훈련"
+    else:
+        planned_today = "60–90분 이지런 또는 주간 장거리; 피로 시 단축"
+
+    adjusted_today = planned_today
+    adjustment_reason = "회복 지표와 최근 훈련량에 따라 계획 세션을 확인하세요."
+    if recovery["status"] in ("회복 저조", "회복 자료 부족"):
+        adjusted_today = "휴식 또는 20–40분 아주 편한 회복 조깅; 강도 훈련 금지"
+        adjustment_reason = recovery["status"] + " 상태이므로 예정된 강도/장거리 훈련을 낮춥니다."
+    elif recovery["status"] == "회복 주의":
+        adjusted_today = "30–45분 이지런 또는 휴식; 강도 세션은 쉬운 유산소로 대체"
+        adjustment_reason = "회복 주의 신호가 있어 강도 훈련을 낮춥니다."
+    elif load_high and hard_cluster:
+        adjusted_today = "휴식 또는 25–40분 아주 편한 회복 조깅"
+        adjustment_reason = "주간 훈련량이 높고 최근 강도 세션이 겹쳐 회복을 우선합니다."
+
+    race_plan["today_session"] = {
+        "date": end_date.isoformat(), "planned": planned_today,
+        "adjusted": adjusted_today, "reason": adjustment_reason,
+        "recovery_status": recovery["status"],
+        "note": "요일과 회복/훈련부하 규칙을 이용한 권고입니다. 주간 계획 전체 자동 재배치는 아닙니다."
+    }
+
     report = {
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "mode": "free_rules_based_garmin_recovery_racecoach_v3",
@@ -393,7 +429,14 @@ def main():
         md.extend([f"- {s['date']}: {s['name']} ({s['label'] or '강도 추정'}, 부하 {s['load'] if s['load'] is not None else '자료 없음'})" for s in hard_sessions])
     else:
         md.append("- 강도 세션으로 분류된 기록 없음")
-    md += ["", "## 다음 훈련 권고", f"**{recommendation}** (강도: {intensity})", "", rationale, "", "## 대회 훈련 계획"]
+    md += ["", "## 다음 훈련 권고", f"**{recommendation}** (강도: {intensity})", "", rationale, "",
+           "## 오늘의 대회 훈련계획 조정"]
+    today_plan = race_plan.get("today_session", {})
+    md += [f"- 날짜: {today_plan.get('date', end_date.isoformat())}",
+           f"- 원래 예정: {today_plan.get('planned', '자료 없음')}",
+           f"- 회복 반영 권고: **{today_plan.get('adjusted', recommendation)}**",
+           f"- 조정 이유: {today_plan.get('reason', rationale)}",
+           f"- 참고: {today_plan.get('note', '자료 없음')}", "", "## 대회 훈련 계획"]
     if race_plan.get("enabled"):
         md += [f"- 대회: {race_plan['race_name']} / {race_plan['race_date']} / {race_plan['distance_km']} km / 목표 {race_plan['goal_time'] or '미입력'}",
                f"- 남은 기간: {race_plan['days_left']}일 / 계획 주수: {race_plan['weeks']}",
