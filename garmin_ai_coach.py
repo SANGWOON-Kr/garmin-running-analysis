@@ -259,6 +259,26 @@ def main():
             "sessions": sum(int(r.get("sessions") or 0) for r in rows),
         }
     w7, w14, w30 = window(start7), window(start14), window(start30)
+    # Additional load-trend guard: compare the latest 7 days with the prior 21-day
+    # average. This is a conservative rule-of-thumb, not a clinical ACWR diagnosis.
+    prior21_start = end_date - timedelta(days=27)
+    prior21_end = end_date - timedelta(days=7)
+    prior21_rows = []
+    for row in daily:
+        try:
+            rd = date.fromisoformat(row["date"])
+            if prior21_start <= rd <= prior21_end:
+                prior21_rows.append(row)
+        except Exception:
+            pass
+    prior21_km = sum(num(r.get("distance_km")) or 0 for r in prior21_rows)
+    prior21_avg_week = prior21_km / 3.0
+    load_ratio = (w7["distance_km"] / prior21_avg_week) if prior21_avg_week > 0 else None
+    load_trend = (
+        "급증" if load_ratio is not None and load_ratio >= 1.30 else
+        "증가" if load_ratio is not None and load_ratio >= 1.15 else
+        "감소/안정" if load_ratio is not None else "자료 부족"
+    )
 
     dated = []
     for a in activities:
@@ -431,12 +451,15 @@ def main():
     if recovery["status"] in ("회복 저조", "회복 자료 부족"):
         volume_factor = 0.65
         week_volume_advice = "회복 저조/자료 부족: 이번 주 목표량을 최근 7일 기준의 약 65%로 낮추고 강도·장거리는 보류."
-    elif recovery["status"] == "회복 주의" or suppress_quality:
+    elif recovery["status"] == "회복 주의" or suppress_quality or (load_ratio is not None and load_ratio >= 1.30):
         volume_factor = 0.80
-        week_volume_advice = "회복 주의 또는 강도 세션 집중: 이번 주 목표량을 최근 7일 기준의 약 80%로 낮추고 품질 훈련은 이지런으로 대체."
+        week_volume_advice = "회복 주의/강도 세션 집중/최근 거리 급증: 이번 주 목표량을 최근 7일 기준의 약 80%로 낮추고 품질 훈련은 이지런으로 대체."
+    elif load_ratio is not None and load_ratio >= 1.15:
+        volume_factor = 0.90
+        week_volume_advice = "최근 7일 거리가 직전 3주 평균보다 증가: 주간 목표를 90% 수준으로 보수 조정하고 강도·장거리 중복을 피합니다."
     else:
         volume_factor = 1.00
-        week_volume_advice = "회복 지표상 큰 주의 신호 없음: 최근 7일 거리를 참고 목표로 삼되 당일 상태에 따라 조절."
+        week_volume_advice = "회복 지표와 최근 거리 추세상 큰 주의 신호 없음: 최근 7일 거리를 참고 목표로 삼되 당일 상태에 따라 조절."
     adjusted_week_target = round(planned_week_km * volume_factor, 1)
     remaining_km = max(0.0, round(adjusted_week_target - completed_week_km, 1))
     future_rows = [row for row in weekly_rows if parse_date(row["date"]) and parse_date(row["date"]) > end_date]
@@ -493,7 +516,8 @@ def main():
         "adjustment_trigger": {
             "recovery_status": recovery["status"], "recovery_score": recovery["score"],
             "hard_sessions_last_4_days": len(hard_sessions), "recent_7d_km": round1(w7["distance_km"]),
-            "quality_sessions_reduced": suppress_quality
+            "quality_sessions_reduced": suppress_quality,
+            "load_trend": load_trend, "load_ratio_vs_prior_21d_weekly_avg": round1(load_ratio)
         },
         "note": "이번 주 실제 기록과 최근 7일 훈련량을 비교해 회복 상태에 따라 남은 주 목표량과 하루 상한을 재계산합니다. 누락된 훈련을 몰아서 보충하지 않는 보수적 규칙 기반 조정입니다."
     }
@@ -503,6 +527,14 @@ def main():
         "mode": "free_rules_based_garmin_recovery_racecoach_v3",
         "period_end": end_date.isoformat(),
         "windows": {"7_days": w7, "14_days": w14, "30_days": w30},
+        "load_trend": {
+            "prior_21d_total_km": round1(prior21_km),
+            "prior_21d_weekly_average_km": round1(prior21_avg_week),
+            "latest_7d_km": round1(w7["distance_km"]),
+            "latest_vs_prior_weekly_average_ratio": round1(load_ratio),
+            "status": load_trend,
+            "note": "최근 7일과 직전 21일 주간 평균을 비교하는 규칙 기반 참고 지표입니다. 의학적 ACWR 판정은 아닙니다."
+        },
         "latest_activity": {
             "date": latest.get("date"), "name": latest.get("name"),
             "distance_km": round1(last_distance), "pace_min_km": round1(last_pace),
@@ -535,6 +567,12 @@ def main():
         f"- 최근 7일: {km(w7['distance_km'])} / {w7['running_days']} 러닝일 / 부하 {w7['load']:.1f}",
         f"- 최근 14일: {km(w14['distance_km'])} / {w14['running_days']} 러닝일 / 부하 {w14['load']:.1f}",
         f"- 최근 30일: {km(w30['distance_km'])} / {w30['running_days']} 러닝일 / 부하 {w30['load']:.1f}",
+        "",
+        "## 훈련량 증가/감소 추세",
+        f"- 직전 21일 주간 평균: {prior21_avg_week:.1f} km",
+        f"- 최근 7일: {w7['distance_km']:.1f} km / 비교 비율: {load_ratio:.2f}" if load_ratio is not None else f"- 최근 7일: {w7['distance_km']:.1f} km / 비교 비율 자료 부족",
+        f"- 추세 판정: {load_trend}",
+        "- 최근 거리 급증 시 회복 상태와 관계없이 다음 주 거리/강도 증가를 보수적으로 제한합니다.",
         "",
         "## 최근 러닝",
         f"- {latest.get('date','자료 없음')} {latest.get('name','')}",
