@@ -284,6 +284,52 @@ def main():
             co.cell(row,1).font=Font(bold=True,color="1F4E78")
 
 
+    # Weekly training overview: actual completed sessions plus adjusted remaining-week guidance.
+    race_plan = coach.get("race_plan", {}) if isinstance(coach, dict) else {}
+    weekly = race_plan.get("weekly_adaptation", {}) if isinstance(race_plan, dict) else {}
+    comparison = weekly.get("comparison", []) if isinstance(weekly, dict) else []
+    daily_caps = weekly.get("remaining_adjustments", []) if isinstance(weekly, dict) else []
+    caps_by_date = {str(x.get("date")): x for x in daily_caps if isinstance(x, dict)}
+    volume = weekly.get("volume", {}) if isinstance(weekly, dict) else {}
+    wks = wb.create_sheet("이번주 훈련계획")
+    wks.append(["주간 훈련 계획 / 실제 기록", "값"])
+    for label, key, suffix in [
+        ("주간 시작일", "week_start", ""), ("주간 종료일", "week_end", ""),
+        ("최근 7일 기준 거리", "recent_7d_reference_km", " km"),
+        ("이번 주 완료 거리", "completed_this_week_km", " km"),
+        ("회복 조정 주간 목표", "recovery_adjusted_week_target_km", " km"),
+        ("남은 거리 이론값", "theoretical_remaining_km", " km"),
+        ("남은 거리 안전 상한", "safe_remaining_km_cap", " km"),
+        ("남은 러닝 가능일", "remaining_run_days", " 일"),
+        ("하루 거리 상한", "per_day_cap_km", " km"),
+        ("조정 근거", "advice", ""),
+    ]:
+        val = volume.get(key, weekly.get(key, "—")) if isinstance(volume, dict) else "—"
+        wks.append([label, f"{val}{suffix}" if val != "—" and suffix else str(val)])
+    wks.append(["", ""])
+    wks.append(["날짜", "기본 계획", "실제 거리(km)", "실제 활동", "상태", "조정 권고", "하루 상한(km)", "조정 이유"])
+    for row in comparison:
+        if not isinstance(row, dict):
+            continue
+        date_str = str(row.get("date", ""))
+        cap = caps_by_date.get(date_str, {})
+        wks.append([
+            date_str, row.get("planned", "—"), row.get("actual_km", 0),
+            ", ".join(row.get("actual_names", []) or []), row.get("status", "—"),
+            cap.get("adjusted", "—"), cap.get("km_cap", "—"), cap.get("reason", "—")
+        ])
+    style_header(wks, 1)
+    style_header(wks, 13)
+    wks.freeze_panes = "A14"
+    wks.auto_filter.ref = f"A13:H{wks.max_row}"
+    for col, width in enumerate([16, 34, 15, 36, 18, 48, 16, 65], 1):
+        wks.column_dimensions[get_column_letter(col)].width = width
+    for row in wks.iter_rows(min_row=2):
+        for cell in row:
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+    for row_idx in range(14, wks.max_row + 1):
+        wks.row_dimensions[row_idx].height = 36
+
     # Daily recovery metrics from Garmin sleep, HRV and Body Battery records.
     rec=wb.create_sheet("회복지표")
     rec.append(["날짜","야간 HRV","주간 평균 HRV","HRV 상태","기준 하한","기준 상한",
@@ -315,6 +361,25 @@ def main():
     next_coach=coach.get("next_workout",{}) if isinstance(coach,dict) else {}
     coach_checks=coach.get("checks",[]) if isinstance(coach,dict) else []
     coach_notice=coach.get("notice","") if isinstance(coach,dict) else ""
+    race_plan = coach.get("race_plan",{}) if isinstance(coach,dict) else {}
+    weekly_adaptation = race_plan.get("weekly_adaptation",{}) if isinstance(race_plan,dict) else {}
+    weekly_comparison = weekly_adaptation.get("comparison",[]) if isinstance(weekly_adaptation,dict) else []
+    weekly_caps = weekly_adaptation.get("remaining_adjustments",[]) if isinstance(weekly_adaptation,dict) else []
+    weekly_volume = weekly_adaptation.get("volume",{}) if isinstance(weekly_adaptation,dict) else {}
+    weekly_caps_by_date = {str(x.get("date")):x for x in weekly_caps if isinstance(x,dict)}
+    weekly_rows_html = []
+    for item in weekly_comparison:
+        if not isinstance(item,dict): continue
+        day = str(item.get("date",""))
+        cap = weekly_caps_by_date.get(day,{})
+        actual_names = ", ".join(item.get("actual_names",[]) or [])
+        weekly_rows_html.append(
+            f"<tr><td>{day}</td><td>{item.get('planned','—')}</td>"
+            f"<td>{fmt(as_num(item.get('actual_km')),1)} km</td><td>{actual_names or '—'}</td>"
+            f"<td>{item.get('status','—')}</td><td>{cap.get('adjusted','—')}</td>"
+            f"<td>{fmt(as_num(cap.get('km_cap')),1) if cap.get('km_cap') is not None else '—'}</td>"
+            f"<td>{cap.get('reason','—')}</td></tr>"
+        )
     latest=rows[-1] if rows else {}
     recent7=[r for r in rows if 0 <= date_diff_days(today,r["date"])<7]
     recent14=[r for r in rows if 0 <= date_diff_days(today,r["date"])<14]
@@ -342,7 +407,18 @@ small{{color:#657084}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;backgroun
 <div class="card">Body Battery 충전<div class="num">{fmt(as_num((recovery_rows[-1].get("battery",{}).get("charged") if recovery_rows else None)),0)}</div><small>소모 {fmt(as_num((recovery_rows[-1].get("battery",{}).get("drained") if recovery_rows else None)),0)}</small></div>
 </div><h3>최근 회복 기록</h3><div style="overflow:auto"><table><tr><th>날짜</th><th>야간 HRV</th><th>주간 HRV</th><th>상태</th><th>수면 점수</th><th>수면시간</th><th>BB 충전</th><th>BB 소모</th></tr>
 {''.join(f"<tr><td>{x['date']}</td><td>{fmt(as_num(x.get('hrv',{}).get('night')),0)}</td><td>{fmt(as_num(x.get('hrv',{}).get('weekly')),0)}</td><td>{x.get('hrv',{}).get('status','—')}</td><td>{fmt(as_num(x.get('sleep',{}).get('score')),0)}</td><td>{hours_from_seconds(x.get('sleep',{}).get('seconds'))}</td><td>{fmt(as_num(x.get('battery',{}).get('charged')),0)}</td><td>{fmt(as_num(x.get('battery',{}).get('drained')),0)}</td></tr>" for x in recovery_rows[-14:])}
-</table></div><h2>훈련 코칭 리포트</h2>
+</table></div><h2>이번 주 훈련 계획 · 실제 기록</h2>
+<div class="grid">
+<div class="card">주간 기준 거리<div class="num">{fmt(as_num(weekly_volume.get("recent_7d_reference_km")),1)} km</div></div>
+<div class="card">이번 주 완료<div class="num">{fmt(as_num(weekly_volume.get("completed_this_week_km")),1)} km</div></div>
+<div class="card">회복 조정 주간 목표<div class="num">{fmt(as_num(weekly_volume.get("recovery_adjusted_week_target_km")),1)} km</div></div>
+<div class="card">남은 거리 안전 상한<div class="num">{fmt(as_num(weekly_volume.get("safe_remaining_km_cap")),1)} km</div><small>하루 상한 {fmt(as_num(weekly_volume.get("per_day_cap_km")),1)} km</small></div>
+</div>
+<div class="card"><p><b>주간 조정 의견</b></p><p>{weekly_volume.get("advice","주간 계획 데이터 없음")}</p></div>
+<div style="overflow:auto"><table><tr><th>날짜</th><th>기본 계획</th><th>실제 거리</th><th>실제 활동</th><th>상태</th><th>조정 권고</th><th>하루 상한</th><th>이유</th></tr>
+{''.join(weekly_rows_html) if weekly_rows_html else '<tr><td colspan="8">주간 계획 데이터가 없습니다. 최신 코칭 엔진을 실행했는지 확인하세요.</td></tr>'}
+</table></div>
+<h2>훈련 코칭 리포트</h2>
 <div class="grid">
 <div class="card">최근 7일<div class="num">{fmt(as_num(coach_windows.get("7_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("7_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("7_days",{}).get("load")),0)}</small></div>
 <div class="card">최근 14일<div class="num">{fmt(as_num(coach_windows.get("14_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("14_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("14_days",{}).get("load")),0)}</small></div>
