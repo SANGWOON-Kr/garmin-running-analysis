@@ -1,10 +1,10 @@
 {
-  "source_collected_at": "2026-12-23",
+  "source_collected_at": "2026-12-24",
   "source_period": {
-    "start": "2026-11-23",
-    "end": "2026-12-23"
+    "start": "2026-11-24",
+    "end": "2026-12-24"
   },
-  "activity_count": 37,
+  "activity_count": 38,
   "daily_totals": [
     {
       "date": "2026-11-24",
@@ -266,6 +266,16 @@
         "300m 74초(407) / 100m 35초(550) × 16회",
         "트랙 러닝",
         "트랙 러닝"
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "sessions": 1,
+      "distance_km": 8.89,
+      "duration_min": 52.8,
+      "training_load": 111.5,
+      "activities": [
+        "러닝 몸상태 굿"
       ]
     }
   ],
@@ -972,32 +982,51 @@
       "vo2max": 53.0,
       "elevation_gain_m": 0.0,
       "description": ""
+    },
+    {
+      "date": "2026-12-24",
+      "name": "러닝 몸상태 굿",
+      "type": "running",
+      "distance_km": 8.887,
+      "duration_min": 52.78,
+      "pace_min_km": 5.9395381615639575,
+      "avg_hr": 141.0,
+      "max_hr": 164.0,
+      "cadence": 183.328125,
+      "avg_power": 296.0,
+      "training_load": 111.46376037597656,
+      "aerobic_te": 3.0999999046325684,
+      "anaerobic_te": 0.5,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 53.0,
+      "elevation_gain_m": 6.0,
+      "description": "조금더 낮춰야 될듯 조깅은 540이 상한선\n13k시 9k까지 600유지해서 달려보디"
     }
   ],
   "rolling_windows": [
     {
       "period_days": 7,
-      "distance_km": 60.7,
-      "duration_hours": 5.67,
+      "distance_km": 55.98,
+      "duration_hours": 5.16,
       "sessions": 7,
       "running_days": 5,
-      "activity_load_sum": 833.2
+      "activity_load_sum": 766.1
     },
     {
       "period_days": 14,
-      "distance_km": 124.88,
-      "duration_hours": 11.69,
+      "distance_km": 125.2,
+      "duration_hours": 11.72,
       "sessions": 17,
       "running_days": 11,
-      "activity_load_sum": 1452.4
+      "activity_load_sum": 1437.6
     },
     {
       "period_days": 30,
-      "distance_km": 283.89,
-      "duration_hours": 26.67,
+      "distance_km": 281.64,
+      "duration_hours": 26.43,
       "sessions": 37,
       "running_days": 25,
-      "activity_load_sum": 3758.0
+      "activity_load_sum": 3738.2
     }
   ],
   "vo2max_series": [
@@ -1168,18 +1197,24 @@
       "vo2max_rounded": 53.0,
       "sport": "RUNNING",
       "subsport": "TRACK"
+    },
+    {
+      "date": "2026-12-24",
+      "vo2max_precise": 53.5,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
     }
   ],
   "vo2max_latest": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "vo2max_precise": 53.5,
     "vo2max_rounded": 53.0,
     "sport": "RUNNING",
-    "subsport": "TRACK"
+    "subsport": "GENERIC"
   },
-  "vo2max_change_vs_approx_7_records_ago": 0.1,
+  "vo2max_change_vs_approx_7_records_ago": 0.2,
   "data_quality_notes": [
-    "오늘 데이터에 여러 세션이 있습니다. 훈련/워밍업/회복 세션이 중복 또는 분할 기록인지 확인하세요.",
     "연속 날짜 러닝 여부만으로 회복 상태를 단정하지 않고, 주간 부하·수면·주관적 피로를 함께 평가해야 합니다."
   ],
   "coach_note": "v0.1은 통계 요약·주의 신호만 생성합니다. 피로/부상 판단이나 다음 훈련 처방은 수면, 주관적 피로, 통증, 최근 훈련 계획을 추가한 뒤 AI 코칭 단계에서 생성해야 합니다."
