@@ -1,21 +1,11 @@
 {
-  "source_collected_at": "2026-12-25",
+  "source_collected_at": "2026-12-26",
   "source_period": {
-    "start": "2026-11-25",
-    "end": "2026-12-25"
+    "start": "2026-11-26",
+    "end": "2026-12-26"
   },
-  "activity_count": 38,
+  "activity_count": 37,
   "daily_totals": [
-    {
-      "date": "2026-11-25",
-      "sessions": 1,
-      "distance_km": 12.52,
-      "duration_min": 58.3,
-      "training_load": 289.9,
-      "activities": [
-        "108(430) 16Lap/104(420) 8Lap/100(410) 3Lap"
-      ]
-    },
     {
       "date": "2026-11-26",
       "sessions": 1,
@@ -280,25 +270,6 @@
     }
   ],
   "activities": [
-    {
-      "date": "2026-11-25",
-      "name": "108(430) 16Lap/104(420) 8Lap/100(410) 3Lap",
-      "type": "track_running",
-      "distance_km": 12.52,
-      "duration_min": 58.26,
-      "pace_min_km": 4.653123003987078,
-      "avg_hr": 161.0,
-      "max_hr": 174.0,
-      "cadence": 185.265625,
-      "avg_power": 354.0,
-      "training_load": 289.88543701171875,
-      "aerobic_te": 4.900000095367432,
-      "anaerobic_te": 0.4000000059604645,
-      "te_label": "LACTATE_THRESHOLD",
-      "vo2max": 54.0,
-      "elevation_gain_m": 0.0,
-      "description": "MP/VO2max/LT 훈련이었던듯\n휴식시간 없다는 사실을 알고 멘붕"
-    },
     {
       "date": "2026-11-26",
       "name": "러닝",
@@ -1014,29 +985,22 @@
     },
     {
       "period_days": 14,
-      "distance_km": 150.16,
-      "duration_hours": 13.97,
-      "sessions": 17,
-      "running_days": 11,
+      "distance_km": 143.34,
+      "duration_hours": 13.33,
+      "sessions": 14,
+      "running_days": 10,
       "activity_load_sum": 1591.9
     },
     {
       "period_days": 30,
-      "distance_km": 299.4,
-      "duration_hours": 28.25,
-      "sessions": 37,
-      "running_days": 25,
-      "activity_load_sum": 3684.9
+      "distance_km": 290.58,
+      "duration_hours": 27.36,
+      "sessions": 36,
+      "running_days": 24,
+      "activity_load_sum": 3558.0
     }
   ],
   "vo2max_series": [
-    {
-      "date": "2026-11-25",
-      "vo2max_precise": 54.3,
-      "vo2max_rounded": 54.0,
-      "sport": "RUNNING",
-      "subsport": "TRACK"
-    },
     {
       "date": "2026-11-26",
       "vo2max_precise": 54.3,
