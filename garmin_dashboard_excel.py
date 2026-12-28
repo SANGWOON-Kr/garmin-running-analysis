@@ -401,17 +401,32 @@ small{{color:#657084}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;backgroun
 <div class="card">Body Battery 충전<div class="num">{fmt(as_num((recovery_rows[-1].get("battery",{}).get("charged") if recovery_rows else None)),0)}</div><small>소모 {fmt(as_num((recovery_rows[-1].get("battery",{}).get("drained") if recovery_rows else None)),0)}</small></div>
 </div><h3>최근 회복 기록</h3><div style="overflow:auto"><table><tr><th>날짜</th><th>야간 HRV</th><th>주간 HRV</th><th>상태</th><th>수면 점수</th><th>수면시간</th><th>BB 충전</th><th>BB 소모</th></tr>
 {''.join(f"<tr><td>{x['date']}</td><td>{fmt(as_num(x.get('hrv',{}).get('night')),0)}</td><td>{fmt(as_num(x.get('hrv',{}).get('weekly')),0)}</td><td>{x.get('hrv',{}).get('status','—')}</td><td>{fmt(as_num(x.get('sleep',{}).get('score')),0)}</td><td>{hours_from_seconds(x.get('sleep',{}).get('seconds'))}</td><td>{fmt(as_num(x.get('battery',{}).get('charged')),0)}</td><td>{fmt(as_num(x.get('battery',{}).get('drained')),0)}</td></tr>" for x in recovery_rows[-14:])}
-</table></div><h2>이번 주 훈련 계획 · 실제 기록</h2>
+</table></div><h2>서울마라톤 주간 훈련 계획</h2>
 <div class="grid">
-<div class="card">주간 기준 거리<div class="num">{fmt(as_num(weekly_volume.get("recent_7d_reference_km")),1)} km</div></div>
-<div class="card">이번 주 완료<div class="num">{fmt(as_num(weekly_volume.get("completed_this_week_km")),1)} km</div></div>
-<div class="card">회복 조정 주간 목표<div class="num">{fmt(as_num(weekly_volume.get("recovery_adjusted_week_target_km")),1)} km</div></div>
-<div class="card">남은 거리 안전 상한<div class="num">{fmt(as_num(weekly_volume.get("safe_remaining_km_cap")),1)} km</div><small>하루 상한 {fmt(as_num(weekly_volume.get("per_day_cap_km")),1)} km</small></div>
+<div class="card">
+계획 주차<div class="num">{upcoming_week.get("week", "—")}주차</div>
+<small>{upcoming_week.get("phase", "—")}</small>
 </div>
-<div class="card"><p><b>주간 조정 의견</b></p><p>{weekly_volume.get("advice","주간 계획 데이터 없음")}</p></div>
-<div style="overflow:auto"><table><tr><th>날짜</th><th>기본 계획</th><th>실제 거리</th><th>실제 활동</th><th>상태</th><th>조정 권고</th><th>하루 상한</th><th>이유</th></tr>
-{''.join(weekly_rows_html) if weekly_rows_html else '<tr><td colspan="8">주간 계획 데이터가 없습니다. 최신 코칭 엔진을 실행했는지 확인하세요.</td></tr>'}
-</table></div>
+<div class="card">
+계획 기간<div class="num">{upcoming_week.get("start", "—")}</div>
+<small>종료일 {upcoming_week.get("end", "—")}</small>
+</div>
+<div class="card">
+주간 목표 거리<div class="num">{fmt(as_num(upcoming_week.get("target_km")),1)} km</div>
+</div>
+<div class="card">
+장거리 훈련<div class="num">{fmt(as_num(upcoming_week.get("long_run_km")),1)} km</div>
+</div>
+</div>
+<div class="card">
+<p><b>핵심 훈련</b></p>
+<p>{upcoming_week.get("key_workout", "훈련 계획 데이터 없음")}</p>
+</div>
+<div class="card">
+<p><b>요일별 훈련 계획</b></p>
+<ul>{weekly_plan_html or "<li>훈련 계획 데이터 없음</li>"}</ul>
+<p><small>{upcoming_week.get("note", "")}</small></p>
+</div>
 <h2>훈련 코칭 리포트</h2>
 <div class="grid">
 <div class="card">최근 7일<div class="num">{fmt(as_num(coach_windows.get("7_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("7_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("7_days",{}).get("load")),0)}</small></div>
