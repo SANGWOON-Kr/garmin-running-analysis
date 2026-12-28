@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T02:35:02+00:00",
+  "generated_at": "2026-12-28T03:35:47+00:00",
   "period_start": "2026-11-28",
   "period_end": "2026-12-28",
   "windows": {
@@ -65,6 +65,48 @@
   "vo2max_latest": 53.6,
   "vo2max_change": -0.4,
   "vo2max_comment": "최근 30일 기록상 VO₂max 54.0 → 53.6 (-0.4). Garmin 추정치는 일시적 컨디션·심박 측정·환경 영향을 받을 수 있어 단독으로 체력 저하를 확정하지 않습니다.",
+  "four_week_trend": [
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-07",
+      "distance_km": 72.6,
+      "training_load": 1052.5,
+      "avg_hrv": 56.7,
+      "avg_sleep_hours": 6.4,
+      "avg_vo2max": 53.7,
+      "longest_run_km": 25.5
+    },
+    {
+      "start": "2026-12-08",
+      "end": "2026-12-14",
+      "distance_km": 60.3,
+      "training_load": 566.0,
+      "avg_hrv": 58.8,
+      "avg_sleep_hours": 5.8,
+      "avg_vo2max": 53.5,
+      "longest_run_km": 18.1
+    },
+    {
+      "start": "2026-12-15",
+      "end": "2026-12-21",
+      "distance_km": 50.3,
+      "training_load": 771.9,
+      "avg_hrv": 50.1,
+      "avg_sleep_hours": 6.0,
+      "avg_vo2max": 53.3,
+      "longest_run_km": 13.6
+    },
+    {
+      "start": "2026-12-22",
+      "end": "2026-12-28",
+      "distance_km": 102.4,
+      "training_load": 1107.1,
+      "avg_hrv": 58.4,
+      "avg_sleep_hours": 7.1,
+      "avg_vo2max": 53.5,
+      "longest_run_km": 30.3
+    }
+  ],
   "hard_sessions": [],
   "race_goal": {
     "race_name": "2027 서울마라(97동아)",
