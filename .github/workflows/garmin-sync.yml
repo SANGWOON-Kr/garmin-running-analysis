@@ -123,8 +123,116 @@ jobs:
       - name: Analyze Garmin data
         run: python garmin_analysis_engine.py data/garmin_latest.json --out data/analysis/latest
 
-      - name: Free offline coaching report
-        run: python garmin_ai_coach.py data/analysis/latest/garmin_analysis.json --raw data/garmin_latest.json --race-config data/race_goal.json --out data/coach/latest
+      - name: Regenerate free offline coaching report
+        run: |
+          rm -f data/coach/latest/coach_report.md data/coach/latest/coach_report.json
+          python garmin_ai_coach.py data/analysis/latest/garmin_analysis.json --raw data/garmin_latest.json --race-config data/race_goal.json --out data/coach/latest
+          test -s data/coach/latest/coach_report.md
+          test -s data/coach/latest/coach_report.json
+
+      - name: Validate coaching report freshness before email
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          analysis = json.loads(
+              Path("data/analysis/latest/garmin_analysis.json").read_text(encoding="utf-8")
+          )
+          coach = json.loads(
+              Path("data/coach/latest/coach_report.json").read_text(encoding="utf-8")
+          )
+
+          expected_end = str(analysis.get("source_period", {}).get("end", ""))[:10]
+          coach_end = str(coach.get("period_end", ""))[:10]
+
+          if not expected_end:
+              raise SystemExit("ERROR: 분석 데이터 기준일이 없습니다.")
+
+          if coach_end != expected_end:
+              raise SystemExit(
+                  f"ERROR: 코칭 기준일 불일치: analysis={expected_end}, coach={coach_end}"
+              )
+
+          windows = {
+              7: "7_days",
+              14: "14_days",
+              30: "30_days",
+          }
+
+          analysis_windows = {
+              int(x["period_days"]): x
+              for x in analysis.get("rolling_windows", [])
+          }
+
+          coach_windows = coach.get("windows", {})
+
+          for days, key in windows.items():
+              source = analysis_windows.get(days)
+              target = coach_windows.get(key)
+
+              if source is None or target is None:
+                  raise SystemExit(f"ERROR: {days}일 분석 데이터가 없습니다.")
+
+              for field in ("distance_km", "activity_load_sum"):
+                  coach_field = "load" if field == "activity_load_sum" else field
+
+                  source_value = float(source.get(field, 0))
+                  coach_value = float(target.get(coach_field, 0))
+
+                  if abs(source_value - coach_value) > 0.11:
+                      raise SystemExit(
+                          f"ERROR: {days}일 {coach_field} 불일치: "
+                          f"analysis={source_value}, coach={coach_value}"
+                      )
+
+          latest_analysis_activity = max(
+              analysis.get("activities", []),
+              key=lambda x: str(x.get("date", ""))
+          )
+
+          analysis_latest_date = str(
+              latest_analysis_activity.get("date", "")
+          )[:10]
+
+          coach_latest_date = str(
+              coach.get("latest_activity", {}).get("date", "")
+          )[:10]
+
+          if coach_latest_date != analysis_latest_date:
+              raise SystemExit(
+                  f"ERROR: 최근 러닝 날짜 불일치: "
+                  f"analysis={analysis_latest_date}, coach={coach_latest_date}"
+              )
+
+          generated = str(coach.get("generated_at", ""))
+
+          if not generated:
+              raise SystemExit("ERROR: 코칭 리포트 생성 시간이 없습니다.")
+
+          generated_dt = datetime.fromisoformat(
+              generated.replace("Z", "+00:00")
+          )
+
+          today = datetime.now(ZoneInfo("Asia/Seoul")).date()
+          report_date = generated_dt.astimezone(
+              ZoneInfo("Asia/Seoul")
+          ).date()
+
+          if report_date != today:
+              raise SystemExit(
+                  f"ERROR: 오늘 생성된 리포트가 아닙니다: {generated}"
+              )
+
+          print(
+              f"Freshness OK | generated={generated} | "
+              f"analysis_end={expected_end} | "
+              f"latest_run={analysis_latest_date} | "
+              f"7d={coach_windows['7_days']['distance_km']} km"
+          )
+          PY
 
       - name: Archive Garmin and coaching reports
         run: |
