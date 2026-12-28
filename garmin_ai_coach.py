@@ -78,6 +78,85 @@ def flatten_records(raw, key):
     return value if isinstance(value, list) else []
 
 
+def build_four_week_trend(data, raw, end_date):
+    """Summarize four consecutive 7-day periods ending on end_date."""
+    daily_rows = data.get("daily_totals", []) if isinstance(data, dict) else []
+    activity_rows = data.get("activities", []) if isinstance(data, dict) else []
+    vo2_rows = data.get("vo2max_series", []) if isinstance(data, dict) else []
+
+    sleep_rows = flatten_records(raw, "sleep")
+    hrv_obj = raw.get("hrv", {}) if isinstance(raw, dict) else {}
+    hrv_rows = hrv_obj.get("hrvSummaries", []) if isinstance(hrv_obj, dict) else []
+    if not hrv_rows:
+        hrv_rows = flatten_records(raw, "hrv")
+
+    def dated_values(rows, value_fn, date_keys=("date", "calendarDate")):
+        result = []
+        for row in rows if isinstance(rows, list) else []:
+            if not isinstance(row, dict):
+                continue
+            d = None
+            for key in date_keys:
+                d = parse_date(row.get(key))
+                if d:
+                    break
+            value = value_fn(row)
+            if d and value is not None and d <= end_date:
+                result.append((d, value))
+        return result
+
+    sleep_values = dated_values(
+        sleep_rows,
+        lambda r: seconds_to_hours(first_num(r, "sleepTimeSeconds", "sleepDurationSeconds", "durationSeconds")),
+        ("calendarDate", "date"),
+    )
+    hrv_values = dated_values(
+        hrv_rows,
+        lambda r: first_num(r, "lastNightAvg", "lastNightAverage", "hrv"),
+        ("calendarDate", "date"),
+    )
+    vo2_values = dated_values(
+        vo2_rows,
+        lambda r: first_num(r, "vo2max_precise", "vo2max"),
+        ("date", "calendarDate"),
+    )
+
+    result = []
+    # Build oldest-to-newest blocks, each containing exactly seven days.
+    for offset in (21, 14, 7, 0):
+        week_start = end_date - timedelta(days=offset + 6)
+        week_end = end_date - timedelta(days=offset)
+
+        def in_week(row):
+            d = parse_date(row.get("date")) if isinstance(row, dict) else None
+            return d is not None and week_start <= d <= week_end
+
+        week_daily = [r for r in daily_rows if in_week(r)]
+        distance = sum(num(r.get("distance_km")) or 0 for r in week_daily)
+        load = sum(num(r.get("training_load")) or 0 for r in week_daily)
+
+        week_activities = [a for a in activity_rows if in_week(a)]
+        run_distances = [num(a.get("distance_km")) for a in week_activities]
+        run_distances = [v for v in run_distances if v is not None and v > 0]
+
+        def mean_for(values):
+            selected = [v for d, v in values if week_start <= d <= week_end]
+            return round1(sum(selected) / len(selected)) if selected else None
+
+        result.append({
+            "start": week_start.isoformat(),
+            "end": week_end.isoformat(),
+            "distance_km": round1(distance),
+            "training_load": round1(load),
+            "avg_hrv": mean_for(hrv_values),
+            "avg_sleep_hours": mean_for(sleep_values),
+            "avg_vo2max": mean_for(vo2_values),
+            "longest_run_km": round1(max(run_distances)) if run_distances else None,
+        })
+
+    return result
+
+
 def recovery_metrics(raw, end_date):
     sleep_rows = flatten_records(raw, "sleep")
     hrv_obj = raw.get("hrv", {}) if isinstance(raw, dict) else {}
@@ -390,6 +469,8 @@ def main():
     vo2_latest = vrows[-1][1] if vrows else num(data.get("vo2max_latest", {}).get("vo2max_precise"))
     vo2_change = (vo2_latest-vo2_start) if vo2_latest is not None and vo2_start is not None else None
 
+    four_week_trend = build_four_week_trend(data, raw, end_date)
+
     hard_words = ("VO2MAX", "LACTATE_THRESHOLD", "TEMPO", "THRESHOLD", "인터벌", "LT ", "빌덥")
     hard_sessions = []
     for ad, a in dated:
@@ -518,6 +599,7 @@ def main():
         "vo2max_latest": round1(vo2_latest),
         "vo2max_change": round1(vo2_change),
         "vo2max_comment": vo2_comment,
+        "four_week_trend": four_week_trend,
         "hard_sessions": hard_sessions,
         "race_goal": race_config,
         "race_plan": race_plan,
@@ -557,6 +639,24 @@ def main():
         )
 
     lines += [
+        "",
+        "## 최근 4주 훈련 추세",
+        "",
+        "| 기간 | 주간 거리 | 훈련 부하 | 평균 HRV | 평균 수면 | 평균 VO₂max | 최장 러닝 |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for week in four_week_trend:
+        period = f"{week['start'][5:]} ~ {week['end'][5:]}"
+        display = lambda value, suffix="": f"{value}{suffix}" if value is not None else "자료 없음"
+        lines.append(
+            f"| {period} | {display(week['distance_km'], ' km')} | "
+            f"{display(week['training_load'])} | {display(week['avg_hrv'])} | "
+            f"{display(week['avg_sleep_hours'], '시간')} | {display(week['avg_vo2max'])} | "
+            f"{display(week['longest_run_km'], ' km')} |"
+        )
+    lines += [
+        "",
+        "※ 최근 분석 기준일을 포함한 7일 단위 구간 4개입니다. HRV·수면·VO₂max는 해당 구간에서 확인된 일별 기록의 평균이며, 자료가 없으면 '자료 없음'으로 표시합니다.",
         "",
         "## 최근 러닝",
         "",
@@ -662,7 +762,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-    next_week_adaptation = None
-    recovery_return_adjustment = None
