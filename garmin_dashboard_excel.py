@@ -354,7 +354,7 @@ def main():
     maxv=max(vals or [1]) or 1
     points=" ".join(f"{20+i*900/max(1,len(vals)-1):.1f},{150-(v/maxv)*120:.1f}" for i,v in enumerate(vals))
     coach_text=json.dumps(coach,ensure_ascii=False,indent=2)
-   coach_windows = coach.get("windows", {}) if isinstance(coach, dict) else {}
+    coach_windows = coach.get("windows", {}) if isinstance(coach, dict) else {}
     latest_coach = coach.get("latest_activity", {}) if isinstance(coach, dict) else {}
 
     vo2_latest = coach.get("vo2max_latest")
