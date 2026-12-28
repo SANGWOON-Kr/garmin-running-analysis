@@ -60,6 +60,15 @@ def normalize(a):
 def fmt(v, digits=1, suffix=""):
     return "—" if v is None else f"{v:.{digits}f}{suffix}"
 
+
+def pace_str(value):
+    if value is None or value <= 0:
+        return "—"
+    total_seconds = round(value * 60)
+    minutes = total_seconds // 60
+    seconds = total_seconds % 60
+    return f"{minutes}:{seconds:02d}"
+
 def date_diff_days(day1, day2):
     try:
         return (datetime.strptime(day1,"%Y-%m-%d") - datetime.strptime(day2,"%Y-%m-%d")).days
