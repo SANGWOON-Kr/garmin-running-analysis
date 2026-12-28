@@ -354,32 +354,26 @@ def main():
     maxv=max(vals or [1]) or 1
     points=" ".join(f"{20+i*900/max(1,len(vals)-1):.1f},{150-(v/maxv)*120:.1f}" for i,v in enumerate(vals))
     coach_text=json.dumps(coach,ensure_ascii=False,indent=2)
-    coach_windows=coach.get("windows",{}) if isinstance(coach,dict) else {}
-    latest_coach=coach.get("latest_activity",{}) if isinstance(coach,dict) else {}
-    vo2=coach.get("vo2max",{}) if isinstance(coach,dict) else {}
-    hard_sessions=coach.get("hard_sessions_last_4_days",[]) if isinstance(coach,dict) else []
-    next_coach=coach.get("next_workout",{}) if isinstance(coach,dict) else {}
-    coach_checks=coach.get("checks",[]) if isinstance(coach,dict) else []
-    coach_notice=coach.get("notice","") if isinstance(coach,dict) else ""
-    race_plan = coach.get("race_plan",{}) if isinstance(coach,dict) else {}
-    weekly_adaptation = race_plan.get("weekly_adaptation",{}) if isinstance(race_plan,dict) else {}
-    weekly_comparison = weekly_adaptation.get("comparison",[]) if isinstance(weekly_adaptation,dict) else []
-    weekly_caps = weekly_adaptation.get("remaining_adjustments",[]) if isinstance(weekly_adaptation,dict) else []
-    weekly_volume = weekly_adaptation.get("volume",{}) if isinstance(weekly_adaptation,dict) else {}
-    weekly_caps_by_date = {str(x.get("date")):x for x in weekly_caps if isinstance(x,dict)}
-    weekly_rows_html = []
-    for item in weekly_comparison:
-        if not isinstance(item,dict): continue
-        day = str(item.get("date",""))
-        cap = weekly_caps_by_date.get(day,{})
-        actual_names = ", ".join(item.get("actual_names",[]) or [])
-        weekly_rows_html.append(
-            f"<tr><td>{day}</td><td>{item.get('planned','—')}</td>"
-            f"<td>{fmt(as_num(item.get('actual_km')),1)} km</td><td>{actual_names or '—'}</td>"
-            f"<td>{item.get('status','—')}</td><td>{cap.get('adjusted','—')}</td>"
-            f"<td>{fmt(as_num(cap.get('km_cap')),1) if cap.get('km_cap') is not None else '—'}</td>"
-            f"<td>{cap.get('reason','—')}</td></tr>"
-        )
+   coach_windows = coach.get("windows", {}) if isinstance(coach, dict) else {}
+    latest_coach = coach.get("latest_activity", {}) if isinstance(coach, dict) else {}
+
+    vo2_latest = coach.get("vo2max_latest")
+    vo2_start = coach.get("vo2max_start")
+    vo2_change = coach.get("vo2max_change")
+
+    hard_sessions = coach.get("hard_sessions", [])
+    next_coach = {
+        "recommendation": coach.get("recommendation", "코칭 권고 데이터 없음"),
+        "intensity": coach.get("intensity", "—"),
+        "reason": coach.get("rationale", "—")
+    }
+
+    coach_checks = coach.get("checks", [])
+    coach_notice = coach.get("notice", "")
+
+    race_plan = coach.get("race_plan", {})
+    race_weeks = race_plan.get("plan", []) if isinstance(race_plan, dict) else []
+
     latest=rows[-1] if rows else {}
     recent7=[r for r in rows if 0 <= date_diff_days(today,r["date"])<7]
     recent14=[r for r in rows if 0 <= date_diff_days(today,r["date"])<14]
