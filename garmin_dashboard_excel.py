@@ -432,7 +432,7 @@ small{{color:#657084}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;backgroun
 <div class="card">최근 7일<div class="num">{fmt(as_num(coach_windows.get("7_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("7_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("7_days",{}).get("load")),0)}</small></div>
 <div class="card">최근 14일<div class="num">{fmt(as_num(coach_windows.get("14_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("14_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("14_days",{}).get("load")),0)}</small></div>
 <div class="card">최근 30일<div class="num">{fmt(as_num(coach_windows.get("30_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("30_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("30_days",{}).get("load")),0)}</small></div>
-<div class="card">VO₂max 변화<div class="num">{fmt(as_num(vo2.get("latest")),1)}</div><small>30일 전 {fmt(as_num(vo2.get("start_30d")),1)} · 변화 {fmt(as_num(vo2.get("change_30d")),1)}</small></div>
+<div class="card">VO₂max 변화<div class="num">{fmt(as_num(vo2_latest),1)}</div><small>30일 전 {fmt(as_num(vo2_start),1)} · 변화 {fmt(as_num(vo2_change),1)}</small></div>
 </div>
 <h3>최근 운동</h3><div class="card">
 <p><b>{latest_coach.get("date","—")} · {latest_coach.get("name","—")}</b></p>
