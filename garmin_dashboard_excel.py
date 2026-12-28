@@ -368,7 +368,44 @@ def main():
         "reason": coach.get("rationale", "—")
     }
 
-    coach_checks = coach.get("checks", [])
+    recovery = coach.get("recovery", {}) if isinstance(coach, dict) else {}
+
+    coach_checks = []
+
+    coach_checks.append(
+        f"회복 상태: {recovery.get('status', '자료 없음')} "
+        f"(회복 경고 점수: {recovery.get('score', '—')})"
+    )
+
+    coach_checks.append(
+        f"수면: {fmt(as_num(recovery.get('sleep_hours')), 1)}시간 "
+        f"(수면 점수: {fmt(as_num(recovery.get('sleep_score')), 1)})"
+    )
+
+    coach_checks.append(
+        f"HRV: 최근 {fmt(as_num(recovery.get('hrv_last_night')), 1)} "
+        f"/ 주간 평균 {fmt(as_num(recovery.get('hrv_weekly_avg')), 1)} "
+        f"(상태: {recovery.get('hrv_status', '자료 없음')})"
+    )
+
+    coach_checks.append(
+        f"Body Battery: {fmt(as_num(recovery.get('body_battery_latest')), 1)} "
+        f"(충전 {fmt(as_num(recovery.get('body_battery_charged')), 1)} "
+        f"/ 소모 {fmt(as_num(recovery.get('body_battery_drained')), 1)})"
+    )
+
+    coach_checks.append(
+        f"훈련 부하 추세: {coach.get('load_trend', '자료 없음')} "
+        f"(부하 비율: {fmt(as_num(coach.get('load_ratio')), 2)})"
+    )
+
+    recovery_flags = recovery.get("flags", [])
+    if recovery_flags:
+        coach_checks.extend(
+            [f"회복 경고: {flag}" for flag in recovery_flags]
+        )
+    else:
+        coach_checks.append("감지된 회복 경고 없음")
     coach_notice = coach.get("notice", "")
 
     race_plan = coach.get("race_plan", {})
