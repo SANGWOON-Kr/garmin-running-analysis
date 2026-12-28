@@ -441,7 +441,7 @@ small{{color:#657084}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;backgroun
 <p>{latest_coach.get("description","")}</p>
 </div>
 <h3>최근 강도 훈련</h3><div class="card"><table><tr><th>날짜</th><th>훈련</th><th>분류</th><th>부하</th></tr>
-{''.join(f"<tr><td>{s.get('date','—')}</td><td>{s.get('name','—')}</td><td>{s.get('label','—')}</td><td>{fmt(as_num(s.get('load')),1)}</td></tr>" for s in hard_sessions)}
+{''.join(f"<tr><td>{s.get('date','—')}</td><td>{s.get('name','—')}</td><td>{s.get('label','—')}</td><td>{fmt(as_num(s.get('load')),1)}</td></tr>" for s in hard_sessions) if hard_sessions else '<tr><td colspan="4">최근 강도 훈련 데이터가 없습니다.</td></tr>'}
 </table></div>
 <h3>다음 훈련 추천</h3><div class="card">
 <p><b>{next_coach.get("recommendation","코칭 권고 데이터 없음")}</b></p>
