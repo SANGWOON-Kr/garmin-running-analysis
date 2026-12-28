@@ -486,6 +486,9 @@ def main():
         "weeks": race_plan.get("weeks"),
     }
 
+    next_week_adaptation = None
+    recovery_return_adjustment = None
+    
     report = {
         "generated_at": generated_at,
         "period_start": data.get("source_period", {}).get("start"),
