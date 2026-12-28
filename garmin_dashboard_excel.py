@@ -512,6 +512,37 @@ small{{color:#657084}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;backgroun
 <p>추천 이유: {next_coach.get("reason","—")}</p>
 </div>
 <h3>컨디션 체크</h3><div class="card"><ul>{''.join(f"<li>{item}</li>" for item in coach_checks)}</ul></div>
+<h3>회복 상태 요약</h3>
+<div class="grid">
+<div class="card">
+회복 상태
+<div class="num">{recovery.get("status", "자료 없음")}</div>
+<small>경고 점수 {recovery.get("score", "—")}</small>
+</div>
+<div class="card">
+HRV 상태
+<div class="num">{recovery.get("hrv_status", "자료 없음")}</div>
+<small>최근 HRV {fmt(as_num(recovery.get("hrv_last_night")),1)}</small>
+</div>
+<div class="card">
+수면
+<div class="num">{fmt(as_num(recovery.get("sleep_hours")),1)}시간</div>
+<small>수면 점수 {fmt(as_num(recovery.get("sleep_score")),1)}</small>
+</div>
+<div class="card">
+Body Battery
+<div class="num">{fmt(as_num(recovery.get("body_battery_latest")),0)}</div>
+<small>충전 {fmt(as_num(recovery.get("body_battery_charged")),0)} · 소모 {fmt(as_num(recovery.get("body_battery_drained")),0)}</small>
+</div>
+</div>
+
+<h3>훈련 부하 상태</h3>
+<div class="card">
+<p>최근 훈련 부하 추세: <b>{coach.get("load_trend", "자료 없음")}</b></p>
+<p>훈련 부하 비율: <b>{fmt(as_num(coach.get("load_ratio")),2)}</b></p>
+<small>훈련 부하 추세는 훈련량 변화에 대한 참고 지표이며, 회복 상태나 부상 여부를 단독으로 판정하지 않습니다.</small>
+</div>
+
 <div class="card"><small>{coach_notice}</small></div>
 <p><small>규칙 기반 코칭 참고자료이며 의료 진단이 아닙니다.</small></p></body></html>"""
     html.write_text(html_content,encoding="utf-8")
