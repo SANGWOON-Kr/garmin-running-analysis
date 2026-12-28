@@ -374,6 +374,22 @@ def main():
     race_plan = coach.get("race_plan", {})
     race_weeks = race_plan.get("plan", []) if isinstance(race_plan, dict) else []
 
+    plan_reference_date = str(coach.get("period_end", today))
+
+    upcoming_week = next(
+        (
+            w for w in race_weeks
+            if str(w.get("end", "")) >= plan_reference_date
+        ),
+        {}
+    )
+
+    weekly_structure = upcoming_week.get("weekly_structure", [])
+
+    weekly_plan_html = "".join(
+        f"<li>{item}</li>" for item in weekly_structure
+    )
+
     latest=rows[-1] if rows else {}
     recent7=[r for r in rows if 0 <= date_diff_days(today,r["date"])<7]
     recent14=[r for r in rows if 0 <= date_diff_days(today,r["date"])<14]
