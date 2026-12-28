@@ -123,12 +123,26 @@ jobs:
       - name: Analyze Garmin data
         run: python garmin_analysis_engine.py data/garmin_latest.json --out data/analysis/latest
 
-      - name: Regenerate free offline coaching report
+    - name: Debug and regenerate coaching report
         run: |
+          echo "=== STEP 1: Check input files ==="
+          ls -l data/analysis/latest/garmin_analysis.json
+          ls -l data/garmin_latest.json
+          ls -l data/race_goal.json
+
+          echo "=== STEP 2: Remove old reports ==="
           rm -f data/coach/latest/coach_report.md data/coach/latest/coach_report.json
-          python garmin_ai_coach.py data/analysis/latest/garmin_analysis.json --raw data/garmin_latest.json --race-config data/race_goal.json --out data/coach/latest
+          echo "Remove completed"
+
+          echo "=== STEP 3: Run coach ==="
+          python -u garmin_ai_coach.py data/analysis/latest/garmin_analysis.json --raw data/garmin_latest.json --race-config data/race_goal.json --out data/coach/latest
+          echo "Coach completed"
+
+          echo "=== STEP 4: Check output files ==="
+          ls -l data/coach/latest/
           test -s data/coach/latest/coach_report.md
           test -s data/coach/latest/coach_report.json
+          echo "Both report files exist"
 
       - name: Validate coaching report freshness before email
         run: |
