@@ -445,5 +445,197 @@ def main():
     # Recovery status is used for warnings and daily recommendations only.
     # Do not automatically reduce weekly mileage, quality workouts, or long runs.
 
+    # Build report data and write Markdown + JSON outputs.
+    generated_at = datetime.now().astimezone().isoformat(timespec="seconds")
+
+    rolling = {
+        int(row.get("period_days", 0)): row
+        for row in data.get("rolling_windows", [])
+        if isinstance(row, dict)
+    }
+
+    report_windows = {}
+    for days, key, fallback in [
+        (7, "7_days", w7),
+        (14, "14_days", w14),
+        (30, "30_days", w30),
+    ]:
+        source = rolling.get(days, {})
+        report_windows[key] = {
+            "distance_km": round1(
+                num(source.get("distance_km")) if source else fallback["distance_km"]
+            ),
+            "load": round1(
+                num(source.get("activity_load_sum", source.get("load")))
+                if source else fallback["load"]
+            ),
+            "running_days": int(source.get("running_days", fallback["running_days"]))
+            if source else fallback["running_days"],
+            "sessions": int(source.get("sessions", fallback["sessions"]))
+            if source else fallback["sessions"],
+        }
+
+    race_plan_summary = {
+        "enabled": race_plan.get("enabled", False),
+        "race_name": race_plan.get("race_name"),
+        "race_date": race_plan.get("race_date"),
+        "distance_km": race_plan.get("distance_km"),
+        "goal_time": race_plan.get("goal_time"),
+        "goal_pace_reference": race_plan.get("goal_pace_reference"),
+        "days_left": race_plan.get("days_left"),
+        "weeks": race_plan.get("weeks"),
+    }
+
+    report = {
+        "generated_at": generated_at,
+        "period_start": data.get("source_period", {}).get("start"),
+        "period_end": end_date.isoformat(),
+        "windows": report_windows,
+        "latest_activity": latest_day_summary,
+        "recommendation": recommendation,
+        "intensity": intensity,
+        "rationale": rationale,
+        "recovery": recovery,
+        "load_trend": load_trend,
+        "load_ratio": round1(load_ratio),
+        "vo2max_start": round1(vo2_start),
+        "vo2max_latest": round1(vo2_latest),
+        "vo2max_change": round1(vo2_change),
+        "vo2max_comment": vo2_comment,
+        "hard_sessions": hard_sessions,
+        "race_goal": race_config,
+        "race_plan": race_plan,
+        "race_plan_summary": race_plan_summary,
+        "next_week_adaptation": next_week_adaptation,
+        "recovery_return_adjustment": recovery_return_adjustment,
+    }
+
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    json_path = out_dir / "coach_report.json"
+    md_path = out_dir / "coach_report.md"
+
+    json_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    lines = [
+        "# Garmin 러닝 코칭 리포트",
+        "",
+        f"- 생성 시간: {generated_at}",
+        f"- 분석 기준일: {end_date.isoformat()}",
+        "",
+        "## 최근 훈련량",
+        "",
+        "| 기간 | 거리 | 훈련 부하 | 러닝 일수 | 세션 |",
+        "|---|---:|---:|---:|---:|",
+    ]
+
+    for days, key in [(7, "7_days"), (14, "14_days"), (30, "30_days")]:
+        w = report_windows[key]
+        lines.append(
+            f"| {days}일 | {w['distance_km']} km | {w['load']} | "
+            f"{w['running_days']}일 | {w['sessions']}회 |"
+        )
+
+    lines += [
+        "",
+        "## 최근 러닝",
+        "",
+        f"- 날짜: {latest_day_summary.get('date', '자료 없음')}",
+        f"- 거리: {round1(last_distance) if last_distance is not None else '자료 없음'} km",
+        f"- 평균 페이스: {last_pace if last_pace is not None else '자료 없음'} min/km",
+        f"- 평균 심박: {last_hr if last_hr is not None else '자료 없음'} bpm",
+        f"- 훈련 부하: {last_load if last_load is not None else '자료 없음'}",
+        f"- 훈련 효과: {last_label or '자료 없음'}",
+        "",
+        "## 회복 상태",
+        "",
+        f"- 상태: {recovery['status']}",
+        f"- 회복 점수: {recovery['score']}",
+        f"- 수면: {recovery.get('sleep_hours')}시간",
+        f"- 수면 점수: {recovery.get('sleep_score')}",
+        f"- 야간 HRV: {recovery.get('hrv_last_night')}",
+        f"- 주간 HRV 평균: {recovery.get('hrv_weekly_avg')}",
+        f"- HRV 상태: {recovery.get('hrv_status')}",
+        f"- Body Battery: {recovery.get('body_battery_latest')}",
+        f"- 회복 권고: {recovery['advice']}",
+        "",
+        "## 오늘 훈련 권고",
+        "",
+        f"- 강도: {intensity}",
+        f"- 권고: {recommendation}",
+        f"- 근거: {rationale}",
+        "",
+        "## 훈련 부하 추세",
+        "",
+        f"- 추세: {load_trend}",
+        f"- 최근 7일 / 이전 21일 주평균 비율: {load_ratio:.2f}" if load_ratio is not None else "- 부하 비율: 자료 부족",
+        "",
+        "## VO₂max 추세",
+        "",
+        vo2_comment,
+        "",
+        "## 최근 강도 훈련",
+        "",
+    ]
+
+    if hard_sessions:
+        for session in hard_sessions:
+            lines.append(
+                f"- {session['date']} | {session['name']} | "
+                f"{session['label']} | 부하 {session['load']}"
+            )
+    else:
+        lines.append("- 최근 3일간 확인된 강도 훈련 기록 없음")
+
+    lines += ["", "## 목표 대회 및 훈련 계획", ""]
+
+    if race_plan.get("enabled"):
+        lines += [
+            f"- 대회: {race_plan.get('race_name')}",
+            f"- 날짜: {race_plan.get('race_date')}",
+            f"- 거리: {race_plan.get('distance_km')} km",
+            f"- 목표 기록: {race_plan.get('goal_time')}",
+            f"- 목표 페이스 참고: {race_plan.get('goal_pace_reference')}",
+            f"- 대회까지: {race_plan.get('days_left')}일",
+            "",
+        ]
+
+        for week in race_plan.get("plan", []):
+            lines += [
+                f"### {week['week']}주차 | {week['start']} ~ {week['end']}",
+                f"- 단계: {week['phase']}",
+                f"- 주간 목표: {week['target_km']} km",
+                f"- 장거리: {week['long_run_km']} km",
+                f"- 핵심 훈련: {week['key_workout']}",
+                "",
+            ]
+            lines.extend(f"- {day}" for day in week["weekly_structure"])
+            lines += [f"- 참고: {week['note']}", ""]
+    else:
+        lines.append(race_plan.get("message", "대회 계획 자료 없음"))
+
+    lines += [
+        "",
+        "## 참고",
+        "",
+        "이 리포트는 무료 오프라인 규칙 기반 분석입니다.",
+        "회복 지표와 통증을 우선 확인하고, 피로가 심하면 훈련 강도를 낮추거나 휴식하세요.",
+        "",
+    ]
+
+    md_path.write_text("\n".join(lines), encoding="utf-8")
+
+    print(f"Report created: {md_path}")
+    print(f"JSON created: {json_path}")
+
+
+if __name__ == "__main__":
+    main()
+
+
     next_week_adaptation = None
     recovery_return_adjustment = None
