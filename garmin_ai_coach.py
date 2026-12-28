@@ -16,6 +16,13 @@ def read_json(path):
     except (FileNotFoundError, json.JSONDecodeError):
         return {}
 
+def format_pace(v):
+    if v is None or v <= 0:
+        return "자료 없음"
+    total_seconds = round(v * 60)
+    minutes, seconds = divmod(total_seconds, 60)
+    return f"{minutes}:{seconds:02d}/km"
+
 
 def num(v):
     try:
@@ -498,7 +505,13 @@ def main():
         "recommendation": recommendation,
         "intensity": intensity,
         "rationale": rationale,
-        "recovery": recovery,
+        "recovery": {
+    **recovery,
+    "score_interpretation": (
+        "규칙 기반 회복 경고 점수. 0점은 감지된 경고가 없다는 뜻이며 "
+        "완전 회복이나 부상 위험이 없음을 보장하지 않음."
+    ),
+},
         "load_trend": load_trend,
         "load_ratio": round1(load_ratio),
         "vo2max_start": round1(vo2_start),
@@ -549,7 +562,7 @@ def main():
         "",
         f"- 날짜: {latest_day_summary.get('date', '자료 없음')}",
         f"- 거리: {round1(last_distance) if last_distance is not None else '자료 없음'} km",
-        f"- 평균 페이스: {last_pace if last_pace is not None else '자료 없음'} min/km",
+        f"- 평균 페이스: {format_pace(last_pace)}",
         f"- 평균 심박: {last_hr if last_hr is not None else '자료 없음'} bpm",
         f"- 훈련 부하: {last_load if last_load is not None else '자료 없음'}",
         f"- 훈련 효과: {last_label or '자료 없음'}",
@@ -558,6 +571,7 @@ def main():
         "",
         f"- 상태: {recovery['status']}",
         f"- 회복 점수: {recovery['score']}",
+        f"- 점수 해석: {recovery['score']}점은 규칙 기반 회복 경고 점수이며, 0점은 감지된 경고가 없다는 뜻이지 완전 회복을 보장하지 않습니다.",
         f"- 수면: {recovery.get('sleep_hours')}시간",
         f"- 수면 점수: {recovery.get('sleep_score')}",
         f"- 야간 HRV: {recovery.get('hrv_last_night')}",
@@ -576,6 +590,16 @@ def main():
         "",
         f"- 추세: {load_trend}",
         f"- 최근 7일 / 이전 21일 주평균 비율: {load_ratio:.2f}" if load_ratio is not None else "- 부하 비율: 자료 부족",
+        "",
+        "### 훈련량 해석",
+        (
+            "- 경고: 최근 7일 훈련량이 이전 21일 주평균보다 50% 이상 높습니다. "
+            "피로 누적과 통증 여부를 확인하고 회복일을 충분히 확보하세요."
+            if load_ratio is not None and load_ratio >= 1.50 else
+            "- 최근 훈련량 변화는 회복 상태와 함께 판단하세요."
+        ),
+        "- 이 경고는 회복 상태 확인용이며, 저장된 대회 훈련 계획의 주간 목표나 핵심 훈련을 자동 변경하지 않습니다.",
+
         "",
         "## VO₂max 추세",
         "",
