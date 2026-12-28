@@ -123,7 +123,7 @@ jobs:
       - name: Analyze Garmin data
         run: python garmin_analysis_engine.py data/garmin_latest.json --out data/analysis/latest
 
-    - name: Debug and regenerate coaching report
+      - name: Debug and regenerate coaching report
         run: |
           echo "=== STEP 1: Check input files ==="
           ls -l data/analysis/latest/garmin_analysis.json
