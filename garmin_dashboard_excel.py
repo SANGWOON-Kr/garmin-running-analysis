@@ -508,7 +508,7 @@ small{{color:#657084}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;backgroun
 </div>
 <h3>최근 운동</h3><div class="card">
 <p><b>{latest_coach.get("date","—")} · {latest_coach.get("name","—")}</b></p>
-<p>거리 <b>{fmt(as_num(latest_coach.get("distance_km")),2)} km</b>　페이스 <b>{fmt(as_num(latest_coach.get("pace_min_km")),2)} min/km</b>　평균 심박 <b>{fmt(as_num(latest_coach.get("avg_hr")),0)} bpm</b></p>
+<p>거리 <b>{fmt(as_num(latest_coach.get("distance_km")),2)} km</b>　페이스 <b>{pace_str(as_num(latest_coach.get("pace_min_km")))} min/km</b>　평균 심박 <b>{fmt(as_num(latest_coach.get("avg_hr")),0)} bpm</b></p>
 <p>훈련 효과: <b>{latest_coach.get("te_label", latest_coach.get("training_effect","—"))}</b>　훈련부하: <b>{fmt(as_num(latest_coach.get("training_load")),1)}</b></p>
 <p>{latest_coach.get("description","")}</p>
 </div>
