@@ -480,7 +480,17 @@ small{{color:#657084}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;backgroun
 <ul>{weekly_plan_html or "<li>훈련 계획 데이터 없음</li>"}</ul>
 <p><small>{upcoming_week.get("note", "")}</small></p>
 </div>
+
+<h3>오늘의 훈련 실행 권고</h3>
+<div class="card">
+<p><b>{next_coach.get("recommendation", "훈련 권고 데이터 없음")}</b></p>
+<p>권장 강도: {next_coach.get("intensity", "—")}</p>
+<p>판단 근거: {next_coach.get("reason", "—")}</p>
+<p><small>이 권고는 기존 마라톤 훈련 계획을 변경하는 것이 아니라, 당일 실행 시 참고하는 별도 안내입니다.</small></p>
+</div>
+
 <h2>훈련 코칭 리포트</h2>
+
 <div class="grid">
 <div class="card">최근 7일<div class="num">{fmt(as_num(coach_windows.get("7_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("7_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("7_days",{}).get("load")),0)}</small></div>
 <div class="card">최근 14일<div class="num">{fmt(as_num(coach_windows.get("14_days",{}).get("distance_km")),1)} km</div><small>{fmt(as_num(coach_windows.get("14_days",{}).get("running_days")),0)} 러닝일 · 부하 {fmt(as_num(coach_windows.get("14_days",{}).get("load")),0)}</small></div>
