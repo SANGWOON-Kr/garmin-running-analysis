@@ -1,21 +1,11 @@
 {
-  "source_collected_at": "2026-12-28",
+  "source_collected_at": "2026-12-29",
   "source_period": {
-    "start": "2026-11-28",
-    "end": "2026-12-28"
+    "start": "2026-11-29",
+    "end": "2026-12-29"
   },
   "activity_count": 37,
   "daily_totals": [
-    {
-      "date": "2026-11-28",
-      "sessions": 1,
-      "distance_km": 9.08,
-      "duration_min": 54.1,
-      "training_load": 108.3,
-      "activities": [
-        "트랙 러닝"
-      ]
-    },
     {
       "date": "2026-11-29",
       "sessions": 1,
@@ -267,28 +257,19 @@
       "activities": [
         "러닝"
       ]
+    },
+    {
+      "date": "2026-12-29",
+      "sessions": 1,
+      "distance_km": 11.02,
+      "duration_min": 65.4,
+      "training_load": 120.4,
+      "activities": [
+        "러닝"
+      ]
     }
   ],
   "activities": [
-    {
-      "date": "2026-11-28",
-      "name": "트랙 러닝",
-      "type": "track_running",
-      "distance_km": 9.08,
-      "duration_min": 54.07,
-      "pace_min_km": 5.954478707782672,
-      "avg_hr": 137.0,
-      "max_hr": 176.0,
-      "cadence": 185.546875,
-      "avg_power": 300.0,
-      "training_load": 108.31475830078125,
-      "aerobic_te": 3.0999999046325684,
-      "anaerobic_te": 0.699999988079071,
-      "te_label": "AEROBIC_BASE",
-      "vo2max": 54.0,
-      "elevation_gain_m": 0.0,
-      "description": ""
-    },
     {
       "date": "2026-11-29",
       "name": "러닝",
@@ -972,42 +953,54 @@
       "vo2max": 54.0,
       "elevation_gain_m": 14.0,
       "description": ""
+    },
+    {
+      "date": "2026-12-29",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 11.016,
+      "duration_min": 65.42,
+      "pace_min_km": 5.938642002399452,
+      "avg_hr": 137.0,
+      "max_hr": 166.0,
+      "cadence": 183.59375,
+      "avg_power": 292.0,
+      "training_load": 120.35000610351562,
+      "aerobic_te": 3.200000047683716,
+      "anaerobic_te": 1.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 54.0,
+      "elevation_gain_m": 13.0,
+      "description": ""
     }
   ],
   "rolling_windows": [
     {
       "period_days": 7,
-      "distance_km": 102.41,
-      "duration_hours": 9.53,
+      "distance_km": 87.98,
+      "duration_hours": 8.28,
       "sessions": 8,
       "running_days": 6,
-      "activity_load_sum": 1107.2
+      "activity_load_sum": 1007.9
     },
     {
       "period_days": 14,
-      "distance_km": 152.7,
-      "duration_hours": 14.3,
+      "distance_km": 150.26,
+      "duration_hours": 14.06,
       "sessions": 15,
       "running_days": 11,
-      "activity_load_sum": 1879.0
+      "activity_load_sum": 1836.3
     },
     {
       "period_days": 30,
-      "distance_km": 303.76,
-      "duration_hours": 28.59,
+      "distance_km": 296.7,
+      "duration_hours": 27.87,
       "sessions": 36,
       "running_days": 24,
-      "activity_load_sum": 3657.6
+      "activity_load_sum": 3617.8
     }
   ],
   "vo2max_series": [
-    {
-      "date": "2026-11-28",
-      "vo2max_precise": 54.2,
-      "vo2max_rounded": 54.0,
-      "sport": "RUNNING",
-      "subsport": "TRACK"
-    },
     {
       "date": "2026-11-29",
       "vo2max_precise": 54.0,
@@ -1168,16 +1161,23 @@
       "vo2max_rounded": 54.0,
       "sport": "RUNNING",
       "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-29",
+      "vo2max_precise": 53.6,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
     }
   ],
   "vo2max_latest": {
-    "date": "2026-12-27",
+    "date": "2026-12-29",
     "vo2max_precise": 53.6,
     "vo2max_rounded": 54.0,
     "sport": "RUNNING",
     "subsport": "GENERIC"
   },
-  "vo2max_change_vs_approx_7_records_ago": 0.4,
+  "vo2max_change_vs_approx_7_records_ago": 0.3,
   "data_quality_notes": [
     "연속 날짜 러닝 여부만으로 회복 상태를 단정하지 않고, 주간 부하·수면·주관적 피로를 함께 평가해야 합니다."
   ],
