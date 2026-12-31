@@ -1,10 +1,10 @@
 {
-  "source_collected_at": "2026-12-30",
+  "source_collected_at": "2026-12-31",
   "source_period": {
-    "start": "2026-11-30",
-    "end": "2026-12-30"
+    "start": "2026-12-01",
+    "end": "2026-12-31"
   },
-  "activity_count": 39,
+  "activity_count": 40,
   "daily_totals": [
     {
       "date": "2026-12-01",
@@ -268,6 +268,16 @@
         " 변속주 102초/111초(4:15/4:40)11개",
         "트랙 러닝",
         "트랙 러닝"
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "sessions": 1,
+      "distance_km": 11.18,
+      "duration_min": 65.2,
+      "training_load": 128.7,
+      "activities": [
+        "러닝"
       ]
     }
   ],
@@ -1012,32 +1022,51 @@
       "vo2max": 54.0,
       "elevation_gain_m": 0.0,
       "description": ""
+    },
+    {
+      "date": "2026-12-31",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 11.182,
+      "duration_min": 65.22,
+      "pace_min_km": 5.832691636958225,
+      "avg_hr": 141.0,
+      "max_hr": 167.0,
+      "cadence": 183.34375,
+      "avg_power": 300.0,
+      "training_load": 128.72560119628906,
+      "aerobic_te": 3.200000047683716,
+      "anaerobic_te": 1.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 54.0,
+      "elevation_gain_m": 12.0,
+      "description": ""
     }
   ],
   "rolling_windows": [
     {
       "period_days": 7,
-      "distance_km": 89.97,
-      "duration_hours": 8.42,
+      "distance_km": 92.27,
+      "duration_hours": 8.63,
       "sessions": 8,
       "running_days": 6,
-      "activity_load_sum": 1016.1
+      "activity_load_sum": 1033.4
     },
     {
       "period_days": 14,
-      "distance_km": 150.67,
-      "duration_hours": 14.09,
+      "distance_km": 148.25,
+      "duration_hours": 13.79,
       "sessions": 15,
       "running_days": 11,
-      "activity_load_sum": 1849.3
+      "activity_load_sum": 1799.4
     },
     {
       "period_days": 30,
-      "distance_km": 308.99,
-      "duration_hours": 28.88,
+      "distance_km": 309.0,
+      "duration_hours": 28.85,
       "sessions": 39,
       "running_days": 25,
-      "activity_load_sum": 3878.4
+      "activity_load_sum": 3870.9
     }
   ],
   "vo2max_series": [
@@ -1208,18 +1237,24 @@
       "vo2max_rounded": 54.0,
       "sport": "RUNNING",
       "subsport": "TRACK"
+    },
+    {
+      "date": "2026-12-31",
+      "vo2max_precise": 53.8,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
     }
   ],
   "vo2max_latest": {
-    "date": "2026-12-30",
-    "vo2max_precise": 53.9,
+    "date": "2026-12-31",
+    "vo2max_precise": 53.8,
     "vo2max_rounded": 54.0,
     "sport": "RUNNING",
-    "subsport": "TRACK"
+    "subsport": "GENERIC"
   },
-  "vo2max_change_vs_approx_7_records_ago": 0.6,
+  "vo2max_change_vs_approx_7_records_ago": 0.3,
   "data_quality_notes": [
-    "오늘 데이터에 여러 세션이 있습니다. 훈련/워밍업/회복 세션이 중복 또는 분할 기록인지 확인하세요.",
     "연속 날짜 러닝 여부만으로 회복 상태를 단정하지 않고, 주간 부하·수면·주관적 피로를 함께 평가해야 합니다."
   ],
   "coach_note": "v0.1은 통계 요약·주의 신호만 생성합니다. 피로/부상 판단이나 다음 훈련 처방은 수면, 주관적 피로, 통증, 최근 훈련 계획을 추가한 뒤 AI 코칭 단계에서 생성해야 합니다."
