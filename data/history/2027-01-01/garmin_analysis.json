@@ -1,0 +1,1261 @@
+{
+  "source_collected_at": "2027-01-01",
+  "source_period": {
+    "start": "2026-12-02",
+    "end": "2027-01-01"
+  },
+  "activity_count": 40,
+  "daily_totals": [
+    {
+      "date": "2026-12-02",
+      "sessions": 3,
+      "distance_km": 10.55,
+      "duration_min": 55.4,
+      "training_load": 262.4,
+      "activities": [
+        "97~95초(400m 4:00)/85초(200m 7:00) 13개",
+        "트랙 러닝",
+        "트랙 러닝"
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "sessions": 1,
+      "distance_km": 11.36,
+      "duration_min": 68.0,
+      "training_load": 143.1,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "sessions": 1,
+      "distance_km": 5.32,
+      "duration_min": 32.4,
+      "training_load": 81.4,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "sessions": 3,
+      "distance_km": 8.77,
+      "duration_min": 46.4,
+      "training_load": 177.0,
+      "activities": [
+        "빌덥 조깅 535/505/435 10분씩",
+        "트랙 러닝",
+        "트랙 러닝"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "sessions": 1,
+      "distance_km": 25.47,
+      "duration_min": 138.8,
+      "training_load": 252.3,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "sessions": 1,
+      "distance_km": 11.32,
+      "duration_min": 68.3,
+      "training_load": 152.9,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "sessions": 3,
+      "distance_km": 10.17,
+      "duration_min": 50.3,
+      "training_load": 204.6,
+      "activities": [
+        "104초(420) 1900m 4set R120",
+        "트랙 러닝",
+        "트랙 러닝"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "sessions": 1,
+      "distance_km": 8.56,
+      "duration_min": 51.2,
+      "training_load": 126.3,
+      "activities": [
+        "우중런"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "sessions": 1,
+      "distance_km": 5.32,
+      "duration_min": 32.3,
+      "training_load": 82.2,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "sessions": 3,
+      "distance_km": 6.82,
+      "duration_min": 38.1,
+      "training_load": 0.0,
+      "activities": [
+        "LT 1000/200 (1:42 p415) 4set",
+        "트랙 러닝",
+        "트랙 러닝"
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "sessions": 1,
+      "distance_km": 18.14,
+      "duration_min": 101.3,
+      "training_load": 0.0,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "sessions": 1,
+      "distance_km": 13.45,
+      "duration_min": 79.8,
+      "training_load": 163.1,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "sessions": 3,
+      "distance_km": 11.88,
+      "duration_min": 58.4,
+      "training_load": 247.6,
+      "activities": [
+        "104초(4:20) 2800m 3set",
+        "트랙 러닝",
+        "트랙 러닝"
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "sessions": 1,
+      "distance_km": 13.6,
+      "duration_min": 83.3,
+      "training_load": 178.6,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "sessions": 1,
+      "distance_km": 5.32,
+      "duration_min": 32.3,
+      "training_load": 74.6,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "sessions": 1,
+      "distance_km": 6.04,
+      "duration_min": 32.4,
+      "training_load": 108.0,
+      "activities": [
+        "트랙 러닝"
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "sessions": 1,
+      "distance_km": 25.44,
+      "duration_min": 140.1,
+      "training_load": 219.6,
+      "activities": [
+        "존2(540) 110분 + MP 5km(500)"
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "sessions": 3,
+      "distance_km": 10.3,
+      "duration_min": 52.1,
+      "training_load": 252.3,
+      "activities": [
+        "300m 74초(407) / 100m 35초(550) × 16회",
+        "트랙 러닝",
+        "트랙 러닝"
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "sessions": 1,
+      "distance_km": 8.89,
+      "duration_min": 52.8,
+      "training_load": 111.5,
+      "activities": [
+        "러닝 몸상태 굿"
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "sessions": 1,
+      "distance_km": 30.28,
+      "duration_min": 167.4,
+      "training_load": 236.5,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "sessions": 1,
+      "distance_km": 13.71,
+      "duration_min": 80.7,
+      "training_load": 151.8,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "sessions": 1,
+      "distance_km": 13.79,
+      "duration_min": 78.6,
+      "training_load": 135.4,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "sessions": 1,
+      "distance_km": 11.02,
+      "duration_min": 65.4,
+      "training_load": 120.4,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "sessions": 3,
+      "distance_km": 12.29,
+      "duration_min": 60.2,
+      "training_load": 260.6,
+      "activities": [
+        " 변속주 102초/111초(4:15/4:40)11개",
+        "트랙 러닝",
+        "트랙 러닝"
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "sessions": 1,
+      "distance_km": 11.18,
+      "duration_min": 65.2,
+      "training_load": 128.7,
+      "activities": [
+        "러닝"
+      ]
+    },
+    {
+      "date": "2027-01-01",
+      "sessions": 1,
+      "distance_km": 10.84,
+      "duration_min": 64.8,
+      "training_load": 94.2,
+      "activities": [
+        "러닝"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "date": "2026-12-02",
+      "name": "97~95초(400m 4:00)/85초(200m 7:00) 13개",
+      "type": "track_running",
+      "distance_km": 7.77,
+      "duration_min": 38.06,
+      "pace_min_km": 4.898925365577282,
+      "avg_hr": 160.0,
+      "max_hr": 171.0,
+      "cadence": 189.875,
+      "avg_power": 341.0,
+      "training_load": 216.65924072265625,
+      "aerobic_te": 3.700000047683716,
+      "anaerobic_te": 2.5,
+      "te_label": "VO2MAX",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": "400은 할만하다 저번주가 지옥 ㅋ"
+    },
+    {
+      "date": "2026-12-02",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 0.7,
+      "duration_min": 4.5,
+      "pace_min_km": 6.433999924432665,
+      "avg_hr": 139.0,
+      "max_hr": 145.0,
+      "cadence": 187.8125,
+      "avg_power": 272.0,
+      "training_load": 12.418853759765625,
+      "aerobic_te": 0.800000011920929,
+      "anaerobic_te": 0.0,
+      "te_label": "RECOVERY",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-02",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 2.08,
+      "duration_min": 12.83,
+      "pace_min_km": 6.169871794871795,
+      "avg_hr": 137.0,
+      "max_hr": 159.0,
+      "cadence": 179.796875,
+      "avg_power": 282.0,
+      "training_load": 33.36236572265625,
+      "aerobic_te": 2.0999999046325684,
+      "anaerobic_te": 0.0,
+      "te_label": "RECOVERY",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-03",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 11.363,
+      "duration_min": 68.03,
+      "pace_min_km": 5.986842193903647,
+      "avg_hr": 147.0,
+      "max_hr": 169.0,
+      "cadence": 184.359375,
+      "avg_power": 297.0,
+      "training_load": 143.06349182128906,
+      "aerobic_te": 3.299999952316284,
+      "anaerobic_te": 1.399999976158142,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 54.0,
+      "elevation_gain_m": 16.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-04",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 5.322,
+      "duration_min": 32.37,
+      "pace_min_km": 6.08163839895718,
+      "avg_hr": 143.0,
+      "max_hr": 161.0,
+      "cadence": 183.765625,
+      "avg_power": 290.0,
+      "training_load": 81.37825012207031,
+      "aerobic_te": 2.799999952316284,
+      "anaerobic_te": 0.20000000298023224,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 54.0,
+      "elevation_gain_m": 7.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-05",
+      "name": "빌덥 조깅 535/505/435 10분씩",
+      "type": "track_running",
+      "distance_km": 6.0,
+      "duration_min": 30.0,
+      "pace_min_km": 4.999183326297336,
+      "avg_hr": 156.0,
+      "max_hr": 171.0,
+      "cadence": 187.421875,
+      "avg_power": 334.0,
+      "training_load": 128.5018310546875,
+      "aerobic_te": 3.4000000953674316,
+      "anaerobic_te": 0.0,
+      "te_label": "TEMPO",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": "음주러닝.."
+    },
+    {
+      "date": "2026-12-05",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 0.77,
+      "duration_min": 4.6,
+      "pace_min_km": 5.971450475387243,
+      "avg_hr": 148.0,
+      "max_hr": 156.0,
+      "cadence": 184.390625,
+      "avg_power": 285.0,
+      "training_load": 16.558944702148438,
+      "aerobic_te": 1.100000023841858,
+      "anaerobic_te": 0.0,
+      "te_label": "RECOVERY",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-05",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 2.0,
+      "duration_min": 11.78,
+      "pace_min_km": 5.891666666666667,
+      "avg_hr": 133.0,
+      "max_hr": 139.0,
+      "cadence": 189.734375,
+      "avg_power": 287.0,
+      "training_load": 31.908676147460938,
+      "aerobic_te": 2.0,
+      "anaerobic_te": 0.0,
+      "te_label": "RECOVERY",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-06",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 25.47,
+      "duration_min": 138.81,
+      "pace_min_km": 5.450116949015767,
+      "avg_hr": 149.0,
+      "max_hr": 162.0,
+      "cadence": 187.328125,
+      "avg_power": 307.0,
+      "training_load": 252.3274688720703,
+      "aerobic_te": 4.599999904632568,
+      "anaerobic_te": 0.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 54.0,
+      "elevation_gain_m": 43.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-08",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 11.319,
+      "duration_min": 68.29,
+      "pace_min_km": 6.033248777308567,
+      "avg_hr": 148.0,
+      "max_hr": 170.0,
+      "cadence": 180.234375,
+      "avg_power": 302.0,
+      "training_load": 152.85052490234375,
+      "aerobic_te": 3.299999952316284,
+      "anaerobic_te": 2.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 53.0,
+      "elevation_gain_m": 15.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-09",
+      "name": "104초(420) 1900m 4set R120",
+      "type": "track_running",
+      "distance_km": 7.85,
+      "duration_min": 36.44,
+      "pace_min_km": 4.641764282420942,
+      "avg_hr": 159.0,
+      "max_hr": 172.0,
+      "cadence": 177.234375,
+      "avg_power": 320.0,
+      "training_load": 161.41880798339844,
+      "aerobic_te": 3.700000047683716,
+      "anaerobic_te": 0.6000000238418579,
+      "te_label": "LACTATE_THRESHOLD",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-09",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 1.31,
+      "duration_min": 7.62,
+      "pace_min_km": 5.814249363867685,
+      "avg_hr": 145.0,
+      "max_hr": 151.0,
+      "cadence": 185.953125,
+      "avg_power": 300.0,
+      "training_load": 25.311416625976562,
+      "aerobic_te": 1.7999999523162842,
+      "anaerobic_te": 0.0,
+      "te_label": "RECOVERY",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-09",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 1.01,
+      "duration_min": 6.22,
+      "pace_min_km": 6.1551155115511555,
+      "avg_hr": 132.0,
+      "max_hr": 151.0,
+      "cadence": 179.734375,
+      "avg_power": 296.0,
+      "training_load": 17.904937744140625,
+      "aerobic_te": 1.2999999523162842,
+      "anaerobic_te": 0.0,
+      "te_label": "RECOVERY",
+      "vo2max": null,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-10",
+      "name": "우중런",
+      "type": "running",
+      "distance_km": 8.565,
+      "duration_min": 51.22,
+      "pace_min_km": 5.980202437837204,
+      "avg_hr": 149.0,
+      "max_hr": 170.0,
+      "cadence": 181.3125,
+      "avg_power": 308.0,
+      "training_load": 126.29922485351562,
+      "aerobic_te": 3.200000047683716,
+      "anaerobic_te": 0.800000011920929,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 53.0,
+      "elevation_gain_m": 11.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-11",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 5.324,
+      "duration_min": 32.29,
+      "pace_min_km": 6.063774329312148,
+      "avg_hr": 141.0,
+      "max_hr": 164.0,
+      "cadence": 179.5625,
+      "avg_power": 260.0,
+      "training_load": 82.24208068847656,
+      "aerobic_te": 2.799999952316284,
+      "anaerobic_te": 0.5,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 53.0,
+      "elevation_gain_m": 4.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-12",
+      "name": "LT 1000/200 (1:42 p415) 4set",
+      "type": "track_running",
+      "distance_km": 4.8,
+      "duration_min": 24.61,
+      "pace_min_km": 5.126329819361369,
+      "avg_hr": 161.0,
+      "max_hr": 180.0,
+      "cadence": 187.421875,
+      "avg_power": null,
+      "training_load": null,
+      "aerobic_te": 3.700000047683716,
+      "anaerobic_te": 0.0,
+      "te_label": "",
+      "vo2max": null,
+      "elevation_gain_m": 0.0,
+      "description": "시계이슈"
+    },
+    {
+      "date": "2026-12-12",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 0.36,
+      "duration_min": 2.77,
+      "pace_min_km": 7.685185185185186,
+      "avg_hr": 155.0,
+      "max_hr": 165.0,
+      "cadence": 185.59375,
+      "avg_power": null,
+      "training_load": null,
+      "aerobic_te": 0.699999988079071,
+      "anaerobic_te": 0.0,
+      "te_label": "",
+      "vo2max": null,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-12",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 1.66,
+      "duration_min": 10.72,
+      "pace_min_km": 6.455823293172691,
+      "avg_hr": 136.0,
+      "max_hr": 156.0,
+      "cadence": 190.46875,
+      "avg_power": null,
+      "training_load": null,
+      "aerobic_te": 2.0,
+      "anaerobic_te": 0.0,
+      "te_label": "",
+      "vo2max": null,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-13",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 18.138,
+      "duration_min": 101.31,
+      "pace_min_km": 5.585704853245452,
+      "avg_hr": 158.0,
+      "max_hr": 185.0,
+      "cadence": 178.515625,
+      "avg_power": null,
+      "training_load": null,
+      "aerobic_te": 4.5,
+      "anaerobic_te": 0.20000000298023224,
+      "te_label": "",
+      "vo2max": 53.0,
+      "elevation_gain_m": 0.0,
+      "description": "245 보내줘야겠다.. 페이스도 들쑥날쑥 배터리도 이상하고.. 심박도.. 배터리도 맛탱이 갔다"
+    },
+    {
+      "date": "2026-12-15",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 13.454,
+      "duration_min": 79.8,
+      "pace_min_km": 5.931752610685975,
+      "avg_hr": 144.0,
+      "max_hr": 173.0,
+      "cadence": 180.09375,
+      "avg_power": 303.0,
+      "training_load": 163.0746612548828,
+      "aerobic_te": 3.4000000953674316,
+      "anaerobic_te": 2.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 53.0,
+      "elevation_gain_m": 13.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-16",
+      "name": "104초(4:20) 2800m 3set",
+      "type": "track_running",
+      "distance_km": 8.53,
+      "duration_min": 38.16,
+      "pace_min_km": 4.473917500122118,
+      "avg_hr": 161.0,
+      "max_hr": 174.0,
+      "cadence": 177.453125,
+      "avg_power": 341.0,
+      "training_load": 192.11190795898438,
+      "aerobic_te": 3.799999952316284,
+      "anaerobic_te": 1.2999999523162842,
+      "te_label": "LACTATE_THRESHOLD",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": "12분/2분"
+    },
+    {
+      "date": "2026-12-16",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 1.31,
+      "duration_min": 8.13,
+      "pace_min_km": 6.208651399491093,
+      "avg_hr": 141.0,
+      "max_hr": 150.0,
+      "cadence": 184.5,
+      "avg_power": 282.0,
+      "training_load": 22.645294189453125,
+      "aerobic_te": 1.600000023841858,
+      "anaerobic_te": 0.0,
+      "te_label": "RECOVERY",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-16",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 2.04,
+      "duration_min": 12.11,
+      "pace_min_km": 5.933839885237949,
+      "avg_hr": 134.0,
+      "max_hr": 156.0,
+      "cadence": 183.71875,
+      "avg_power": 297.0,
+      "training_load": 32.81707763671875,
+      "aerobic_te": 2.0,
+      "anaerobic_te": 0.0,
+      "te_label": "RECOVERY",
+      "vo2max": 53.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-17",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 13.604,
+      "duration_min": 83.35,
+      "pace_min_km": 6.126982053286122,
+      "avg_hr": 153.0,
+      "max_hr": 172.0,
+      "cadence": 181.4375,
+      "avg_power": 296.0,
+      "training_load": 178.6227569580078,
+      "aerobic_te": 3.5999999046325684,
+      "anaerobic_te": 1.600000023841858,
+      "te_label": "TEMPO",
+      "vo2max": 53.0,
+      "elevation_gain_m": 18.0,
+      "description": "헌혈,출근의 피로인지.. 신발때문인지.. 심박수 폭발!\n확실히 힘들고 뛰고나니 퍼졌다.\n내일은 노바신고 뛰어봐야지"
+    },
+    {
+      "date": "2026-12-18",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 5.316,
+      "duration_min": 32.29,
+      "pace_min_km": 6.073901514017193,
+      "avg_hr": 141.0,
+      "max_hr": 161.0,
+      "cadence": 179.96875,
+      "avg_power": 302.0,
+      "training_load": 74.61160278320312,
+      "aerobic_te": 2.799999952316284,
+      "anaerobic_te": 0.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 53.0,
+      "elevation_gain_m": 8.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-20",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 6.04,
+      "duration_min": 32.38,
+      "pace_min_km": 5.360463576074731,
+      "avg_hr": 135.0,
+      "max_hr": 169.0,
+      "cadence": 181.390625,
+      "avg_power": 291.0,
+      "training_load": 107.98783874511719,
+      "aerobic_te": 2.700000047683716,
+      "anaerobic_te": 2.200000047683716,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 53.0,
+      "elevation_gain_m": 4.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-22",
+      "name": "존2(540) 110분 + MP 5km(500)",
+      "type": "running",
+      "distance_km": 25.442,
+      "duration_min": 140.12,
+      "pace_min_km": 5.5074697835164965,
+      "avg_hr": 144.0,
+      "max_hr": 161.0,
+      "cadence": 180.875,
+      "avg_power": 309.0,
+      "training_load": 219.6496124267578,
+      "aerobic_te": 4.199999809265137,
+      "anaerobic_te": 0.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 53.0,
+      "elevation_gain_m": 27.0,
+      "description": "7바퀴 센팍"
+    },
+    {
+      "date": "2026-12-23",
+      "name": "300m 74초(407) / 100m 35초(550) × 16회",
+      "type": "track_running",
+      "distance_km": 6.43,
+      "duration_min": 28.92,
+      "pace_min_km": 4.497213605897547,
+      "avg_hr": 159.0,
+      "max_hr": 178.0,
+      "cadence": 192.546875,
+      "avg_power": 360.0,
+      "training_load": 187.06072998046875,
+      "aerobic_te": 3.5999999046325684,
+      "anaerobic_te": 2.0999999046325684,
+      "te_label": "VO2MAX",
+      "vo2max": 53.0,
+      "elevation_gain_m": 0.0,
+      "description": "VO₂max훈련 마지막 2set 325"
+    },
+    {
+      "date": "2026-12-23",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 2.17,
+      "duration_min": 13.13,
+      "pace_min_km": 6.052227342549924,
+      "avg_hr": 135.0,
+      "max_hr": 143.0,
+      "cadence": 185.828125,
+      "avg_power": 281.0,
+      "training_load": 32.73442077636719,
+      "aerobic_te": 2.0,
+      "anaerobic_te": 0.0,
+      "te_label": "RECOVERY",
+      "vo2max": 53.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-23",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 1.7,
+      "duration_min": 10.05,
+      "pace_min_km": 5.911764705882352,
+      "avg_hr": 130.0,
+      "max_hr": 155.0,
+      "cadence": 183.59375,
+      "avg_power": 292.0,
+      "training_load": 32.543731689453125,
+      "aerobic_te": 1.899999976158142,
+      "anaerobic_te": 0.30000001192092896,
+      "te_label": "RECOVERY",
+      "vo2max": 53.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-24",
+      "name": "러닝 몸상태 굿",
+      "type": "running",
+      "distance_km": 8.887,
+      "duration_min": 52.78,
+      "pace_min_km": 5.9395381615639575,
+      "avg_hr": 141.0,
+      "max_hr": 164.0,
+      "cadence": 183.328125,
+      "avg_power": 296.0,
+      "training_load": 111.46376037597656,
+      "aerobic_te": 3.0999999046325684,
+      "anaerobic_te": 0.5,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 53.0,
+      "elevation_gain_m": 6.0,
+      "description": "조금더 낮춰야 될듯 조깅은 540이 상한선\n13k시 9k까지 600유지해서 달려보디"
+    },
+    {
+      "date": "2026-12-25",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 30.278,
+      "duration_min": 167.37,
+      "pace_min_km": 5.527801339638001,
+      "avg_hr": 140.0,
+      "max_hr": 164.0,
+      "cadence": 186.5625,
+      "avg_power": 301.0,
+      "training_load": 236.5343475341797,
+      "aerobic_te": 4.400000095367432,
+      "anaerobic_te": 0.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": null,
+      "elevation_gain_m": 101.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-26",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 13.707,
+      "duration_min": 80.72,
+      "pace_min_km": 5.888802527402846,
+      "avg_hr": 144.0,
+      "max_hr": 169.0,
+      "cadence": 183.984375,
+      "avg_power": 299.0,
+      "training_load": 151.77305603027344,
+      "aerobic_te": 3.4000000953674316,
+      "anaerobic_te": 1.100000023841858,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 54.0,
+      "elevation_gain_m": 32.0,
+      "description": "200/100 x3 + 300 350p 쉽지않군"
+    },
+    {
+      "date": "2026-12-27",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 13.794,
+      "duration_min": 78.56,
+      "pace_min_km": 5.695236797618896,
+      "avg_hr": 139.0,
+      "max_hr": 169.0,
+      "cadence": 181.796875,
+      "avg_power": 299.0,
+      "training_load": 135.3919219970703,
+      "aerobic_te": 3.4000000953674316,
+      "anaerobic_te": 0.4000000059604645,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 54.0,
+      "elevation_gain_m": 14.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-29",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 11.016,
+      "duration_min": 65.42,
+      "pace_min_km": 5.938642002399452,
+      "avg_hr": 137.0,
+      "max_hr": 166.0,
+      "cadence": 183.59375,
+      "avg_power": 292.0,
+      "training_load": 120.35000610351562,
+      "aerobic_te": 3.200000047683716,
+      "anaerobic_te": 1.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 54.0,
+      "elevation_gain_m": 13.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-30",
+      "name": " 변속주 102초/111초(4:15/4:40)11개",
+      "type": "track_running",
+      "distance_km": 8.83,
+      "duration_min": 38.95,
+      "pace_min_km": 4.4106096589551775,
+      "avg_hr": 161.0,
+      "max_hr": 176.0,
+      "cadence": 190.0625,
+      "avg_power": 366.0,
+      "training_load": 207.24880981445312,
+      "aerobic_te": 3.9000000953674316,
+      "anaerobic_te": 1.399999976158142,
+      "te_label": "LACTATE_THRESHOLD",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-30",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 1.65,
+      "duration_min": 10.56,
+      "pace_min_km": 6.398959689670139,
+      "avg_hr": 135.0,
+      "max_hr": 139.0,
+      "cadence": 183.71875,
+      "avg_power": 281.0,
+      "training_load": 24.364105224609375,
+      "aerobic_te": 1.7000000476837158,
+      "anaerobic_te": 0.0,
+      "te_label": "RECOVERY",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-30",
+      "name": "트랙 러닝",
+      "type": "track_running",
+      "distance_km": 1.81,
+      "duration_min": 10.73,
+      "pace_min_km": 5.930018416206262,
+      "avg_hr": 134.0,
+      "max_hr": 157.0,
+      "cadence": 184.828125,
+      "avg_power": 294.0,
+      "training_load": 28.964401245117188,
+      "aerobic_te": 2.0,
+      "anaerobic_te": 0.0,
+      "te_label": "RECOVERY",
+      "vo2max": 54.0,
+      "elevation_gain_m": 0.0,
+      "description": ""
+    },
+    {
+      "date": "2026-12-31",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 11.182,
+      "duration_min": 65.22,
+      "pace_min_km": 5.832691636958225,
+      "avg_hr": 141.0,
+      "max_hr": 167.0,
+      "cadence": 183.34375,
+      "avg_power": 300.0,
+      "training_load": 128.72560119628906,
+      "aerobic_te": 3.200000047683716,
+      "anaerobic_te": 1.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 54.0,
+      "elevation_gain_m": 12.0,
+      "description": ""
+    },
+    {
+      "date": "2027-01-01",
+      "name": "러닝",
+      "type": "running",
+      "distance_km": 10.838,
+      "duration_min": 64.78,
+      "pace_min_km": 5.976797257271048,
+      "avg_hr": 134.0,
+      "max_hr": 153.0,
+      "cadence": 188.4375,
+      "avg_power": 296.0,
+      "training_load": 94.17343139648438,
+      "aerobic_te": 3.0,
+      "anaerobic_te": 0.0,
+      "te_label": "AEROBIC_BASE",
+      "vo2max": 54.0,
+      "elevation_gain_m": 143.0,
+      "description": ""
+    }
+  ],
+  "rolling_windows": [
+    {
+      "period_days": 7,
+      "distance_km": 72.83,
+      "duration_hours": 6.92,
+      "sessions": 8,
+      "running_days": 6,
+      "activity_load_sum": 891.0
+    },
+    {
+      "period_days": 14,
+      "distance_km": 153.77,
+      "duration_hours": 14.33,
+      "sessions": 15,
+      "running_days": 11,
+      "activity_load_sum": 1819.0
+    },
+    {
+      "period_days": 30,
+      "distance_km": 309.29,
+      "duration_hours": 29.01,
+      "sessions": 37,
+      "running_days": 25,
+      "activity_load_sum": 3702.6
+    }
+  ],
+  "vo2max_series": [
+    {
+      "date": "2026-12-02",
+      "vo2max_precise": 53.9,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "TRACK"
+    },
+    {
+      "date": "2026-12-03",
+      "vo2max_precise": 53.6,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-04",
+      "vo2max_precise": 53.5,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-05",
+      "vo2max_precise": 53.7,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "TRACK"
+    },
+    {
+      "date": "2026-12-06",
+      "vo2max_precise": 53.7,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-08",
+      "vo2max_precise": 53.5,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-09",
+      "vo2max_precise": 53.7,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "TRACK"
+    },
+    {
+      "date": "2026-12-10",
+      "vo2max_precise": 53.5,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-11",
+      "vo2max_precise": 53.4,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-13",
+      "vo2max_precise": 53.4,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-15",
+      "vo2max_precise": 53.3,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-16",
+      "vo2max_precise": 53.6,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "TRACK"
+    },
+    {
+      "date": "2026-12-17",
+      "vo2max_precise": 53.3,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-18",
+      "vo2max_precise": 53.2,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-20",
+      "vo2max_precise": 53.3,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "TRACK"
+    },
+    {
+      "date": "2026-12-22",
+      "vo2max_precise": 53.3,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-23",
+      "vo2max_precise": 53.5,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "TRACK"
+    },
+    {
+      "date": "2026-12-24",
+      "vo2max_precise": 53.5,
+      "vo2max_rounded": 53.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-25",
+      "vo2max_precise": 53.6,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-26",
+      "vo2max_precise": 53.5,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-27",
+      "vo2max_precise": 53.6,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-29",
+      "vo2max_precise": 53.6,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2026-12-30",
+      "vo2max_precise": 53.9,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "TRACK"
+    },
+    {
+      "date": "2026-12-31",
+      "vo2max_precise": 53.8,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    },
+    {
+      "date": "2027-01-01",
+      "vo2max_precise": 53.9,
+      "vo2max_rounded": 54.0,
+      "sport": "RUNNING",
+      "subsport": "GENERIC"
+    }
+  ],
+  "vo2max_latest": {
+    "date": "2027-01-01",
+    "vo2max_precise": 53.9,
+    "vo2max_rounded": 54.0,
+    "sport": "RUNNING",
+    "subsport": "GENERIC"
+  },
+  "vo2max_change_vs_approx_7_records_ago": 0.4,
+  "data_quality_notes": [
+    "연속 날짜 러닝 여부만으로 회복 상태를 단정하지 않고, 주간 부하·수면·주관적 피로를 함께 평가해야 합니다."
+  ],
+  "coach_note": "v0.1은 통계 요약·주의 신호만 생성합니다. 피로/부상 판단이나 다음 훈련 처방은 수면, 주관적 피로, 통증, 최근 훈련 계획을 추가한 뒤 AI 코칭 단계에서 생성해야 합니다."
+}
